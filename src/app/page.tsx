@@ -529,8 +529,38 @@ export default function Page() {
   const [activeExpandedId, setActiveExpandedId] = useState<number | null>(0);
   const [isNosotrosPaused, setIsNosotrosPaused] = useState(false);
   const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [collageTick, setCollageTick] = useState(0);
   const [galleryTick, setGalleryTick] = useState(0);
+  const [heroStatIndex, setHeroStatIndex] = useState(0);
+
+  const heroStats = [
+    {
+      value: "+150K",
+      label: "Árboles Protegidos",
+      sub: "Reforestación y conservación activa",
+    },
+    {
+      value: "42",
+      label: "Comunidades Activas",
+      sub: "Acompañadas en territorio",
+    },
+    {
+      value: "+1.200",
+      label: "Infantes y Familias",
+      sub: "Con oportunidades directas",
+    },
+    {
+      value: "38",
+      label: "Emprendimientos",
+      sub: "Sostenibles en marcha",
+    },
+  ];
+
+  useEffect(() => {
+    const statTimer = setInterval(() => {
+      setHeroStatIndex((prev) => (prev + 1) % 4);
+    }, 3800);
+    return () => clearInterval(statTimer);
+  }, []);
 
   useEffect(() => {
     const applyNavPayload = (payload: { category: "proyectos" | "experiencias" | "empresas"; projectId?: string }) => {
@@ -591,14 +621,6 @@ export default function Page() {
       const img = new Image();
       img.src = getImageSrc(item.img);
     });
-  }, []);
-
-  // Las fotos del collage rotan siempre de forma independiente (no se detienen al pasar el mouse)
-  useEffect(() => {
-    const collageTimer = setInterval(() => {
-      setCollageTick((prev) => (prev + 1) % 5);
-    }, 3000);
-    return () => clearInterval(collageTimer);
   }, []);
 
   // Los textos rotan cada 3s; si el usuario se queda sobre uno, se pausa y al salir continúa desde ese
@@ -746,7 +768,7 @@ export default function Page() {
             <div className="animate-line-reveal-delay-2">
               <a
                 href="#contacto"
-                className="inline-flex items-center gap-2 bg-[#B7D84B] text-[#0c0e0b] px-8 py-4 rounded-xl font-bold text-base hover:bg-[#b5e642] shadow-xl hover:shadow-[#B7D84B]/25 transition-all"
+                className="inline-flex items-center gap-2 bg-[#142b1f] text-white px-8 py-4 rounded-xl font-bold text-base hover:bg-[#1e3d2d] shadow-xl hover:shadow-[#142b1f]/25 transition-all"
               >
                 Quiero ayudar / Donar
                 <ArrowUpRight className="w-5 h-5" />
@@ -755,15 +777,15 @@ export default function Page() {
           </div>
         </div>
 
-        {/* CIFRA EN LA ESQUINITA (EN BLANCO, SIN CAJA/CONTENEDOR NEGRO) */}
-        <div className="absolute right-6 sm:right-10 lg:right-14 bottom-8 z-20 text-white select-none drop-shadow-md">
-          <div className="flex items-baseline gap-2.5">
-            <strong className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-none">
-              +1.200
-            </strong>
-            <span className="text-xs sm:text-sm text-white/90 leading-tight font-medium">
-              personas conectadas<br />por un mismo propósito
-            </span>
+        {/* CIFRAS ROTATIVAS EN LA ESQUINITA DERECHA (SIN CAJA/CONTENEDOR) */}
+        <div className="absolute right-6 sm:right-10 lg:right-14 bottom-8 z-20 text-white text-right select-none">
+          <div key={heroStats[heroStatIndex].label} className="animate-fade-only">
+            <p className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight tabular-nums drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+              {heroStats[heroStatIndex].value}
+            </p>
+            <p className="mt-0.5 text-xs sm:text-[13px] font-black tracking-[0.14em] uppercase text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+              {heroStats[heroStatIndex].label}
+            </p>
           </div>
         </div>
 
@@ -775,38 +797,38 @@ export default function Page() {
       <section id="nosotros" className="py-24 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center lg:gap-x-4">
           
-          {/* Lado izquierdo: collage un poco más ancho, pegado al borde */}
+          {/* Lado izquierdo: collage fijo acoplado en bloque parejo con altura más compacta */}
           <div className="lg:col-span-7 w-full lg:pr-2">
             <div className="grid grid-cols-3 gap-1.5 w-full">
               
-              {/* Fila 1 con self-end para que el cuadradito baje y quede pegado al rectángulo de abajo */}
-              <div className="col-span-2 aspect-[16/10] rounded-none overflow-hidden shadow-md bg-neutral-200">
+              {/* Fila 1: Rectángulo 2:1 (2 cols) + Cuadrado 1:1 (1 col) a la misma altura */}
+              <div className="col-span-2 aspect-[2/1] rounded-none overflow-hidden shadow-md bg-neutral-200">
                 <CrossfadeImage
-                  src={getImageSrc(nosotrosGalleryPool[(0 + collageTick) % nosotrosGalleryPool.length].img)}
-                  alt={nosotrosGalleryPool[(0 + collageTick) % nosotrosGalleryPool.length].alt}
+                  src={getImageSrc(nosotrosGalleryPool[0].img)}
+                  alt={nosotrosGalleryPool[0].alt}
                   className="hover:scale-[1.03] transition-transform duration-700"
                 />
               </div>
-              <div className="col-span-1 self-end aspect-square w-full rounded-none overflow-hidden shadow-md bg-neutral-200">
+              <div className="col-span-1 aspect-square w-full rounded-none overflow-hidden shadow-md bg-neutral-200">
                 <CrossfadeImage
-                  src={getImageSrc(nosotrosGalleryPool[(1 + collageTick) % nosotrosGalleryPool.length].img)}
-                  alt={nosotrosGalleryPool[(1 + collageTick) % nosotrosGalleryPool.length].alt}
+                  src={getImageSrc(nosotrosGalleryPool[1].img)}
+                  alt={nosotrosGalleryPool[1].alt}
                   className="hover:scale-[1.03] transition-transform duration-700"
                 />
               </div>
 
-              {/* Fila 2: Cuadrado (1 col) + Rectángulo horizontal (2 cols) pegados justo debajo */}
-              <div className="col-span-1 aspect-square rounded-none overflow-hidden shadow-md bg-neutral-200">
+              {/* Fila 2: Cuadrado 1:1 (1 col) + Rectángulo 2:1 (2 cols) pegados justo debajo */}
+              <div className="col-span-1 aspect-square w-full rounded-none overflow-hidden shadow-md bg-neutral-200">
                 <CrossfadeImage
-                  src={getImageSrc(nosotrosGalleryPool[(2 + collageTick) % nosotrosGalleryPool.length].img)}
-                  alt={nosotrosGalleryPool[(2 + collageTick) % nosotrosGalleryPool.length].alt}
+                  src={getImageSrc(nosotrosGalleryPool[2].img)}
+                  alt={nosotrosGalleryPool[2].alt}
                   className="hover:scale-[1.03] transition-transform duration-700"
                 />
               </div>
-              <div className="col-span-2 aspect-[16/10] rounded-none overflow-hidden shadow-md bg-neutral-200">
+              <div className="col-span-2 aspect-[2/1] rounded-none overflow-hidden shadow-md bg-neutral-200">
                 <CrossfadeImage
-                  src={getImageSrc(nosotrosGalleryPool[(3 + collageTick) % nosotrosGalleryPool.length].img)}
-                  alt={nosotrosGalleryPool[(3 + collageTick) % nosotrosGalleryPool.length].alt}
+                  src={getImageSrc(nosotrosGalleryPool[3].img)}
+                  alt={nosotrosGalleryPool[3].alt}
                   className="hover:scale-[1.03] transition-transform duration-700"
                 />
               </div>
@@ -886,47 +908,6 @@ export default function Page() {
             </div>
 
           </div>
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 3. CIFRAS DESTACADAS CON CONTADOR ANIMADO (SIN CONTENEDOR / CAJA) */}
-      {/* ============================================================== */}
-      <section id="cifras" className="py-16 px-6 sm:px-10 lg:px-12 max-w-[1400px] mx-auto border-t border-black/20">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center sm:text-left">
-          
-          <div className="space-y-1">
-            <span className="block text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#2E6B3F] tracking-tight tabular-nums">
-              <AnimatedCounter end={150} prefix="+" suffix="K" />
-            </span>
-            <p className="text-sm sm:text-base font-bold text-[#10120f]">Árboles Protegidos</p>
-            <p className="text-xs text-neutral-500">Reforestación y conservación activa</p>
-          </div>
-
-          <div className="space-y-1">
-            <span className="block text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#75B346] tracking-tight tabular-nums">
-              <AnimatedCounter end={42} />
-            </span>
-            <p className="text-sm sm:text-base font-bold text-[#10120f]">Comunidades Activas</p>
-            <p className="text-xs text-neutral-500">Acompañadas en territorio</p>
-          </div>
-
-          <div className="space-y-1">
-            <span className="block text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#E3A72F] tracking-tight tabular-nums">
-              <AnimatedCounter end={1200} prefix="+" useDots />
-            </span>
-            <p className="text-sm sm:text-base font-bold text-[#10120f]">Infantes y Familias</p>
-            <p className="text-xs text-neutral-500">Con oportunidades directas</p>
-          </div>
-
-          <div className="space-y-1">
-            <span className="block text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#2E6B3F] tracking-tight tabular-nums">
-              <AnimatedCounter end={38} />
-            </span>
-            <p className="text-sm sm:text-base font-bold text-[#10120f]">Emprendimientos</p>
-            <p className="text-xs text-neutral-500">Sostenibles en marcha</p>
-          </div>
-
         </div>
       </section>
 

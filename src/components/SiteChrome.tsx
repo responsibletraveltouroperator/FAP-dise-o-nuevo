@@ -309,7 +309,15 @@ export function SiteHeader() {
           Ecotienda &amp; Blog
         </a>
 
-        <a href="/#contacto" onClick={() => setMenuOpen(false)} className="bg-[#B7D84B] text-[#0c0e0b] px-5 py-2.5 rounded-full font-bold hover:bg-[#b5e642] shadow-sm transition-all md:inline-flex items-center gap-2 whitespace-nowrap">
+        <a
+          href="/#contacto"
+          onClick={() => setMenuOpen(false)}
+          className={`px-5 py-2.5 rounded-full font-bold shadow-sm transition-all md:inline-flex items-center gap-2 whitespace-nowrap ${
+            isScrolled
+              ? "bg-[#F7F2E6] text-[#142b1f] hover:bg-white"
+              : "bg-[#142b1f] text-white hover:bg-[#1e3d2d]"
+          }`}
+        >
           Quiero ayudar <ArrowUpRight className="w-4 h-4" />
         </a>
       </nav>
