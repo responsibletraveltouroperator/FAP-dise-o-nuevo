@@ -100,6 +100,26 @@ const projectMenuTree: {
   },
 ];
 
+function ViscachaFloatButton() {
+  return (
+    <a
+      href="https://wa.me/593991345174"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Contactar por WhatsApp — Viscacha"
+      title="Viscacha"
+      className="fixed bottom-5 right-5 z-[70] inline-flex h-[72px] w-[72px] items-center justify-center rounded-full transition-transform duration-300 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7D84B] sm:bottom-7 sm:right-7 sm:h-[88px] sm:w-[88px]"
+    >
+      <img
+        src="/imagenes/logos/VISCACHA.png"
+        alt=""
+        className="h-full w-full object-contain drop-shadow-[0_10px_22px_rgba(20,43,31,0.35)]"
+        draggable={false}
+      />
+    </a>
+  );
+}
+
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [proyectosOpen, setProyectosOpen] = useState(false);
@@ -120,6 +140,7 @@ export function SiteHeader() {
     projectMenuTree.find((c) => c.key === activeThemeMenu) || projectMenuTree[0];
 
   return (
+    <>
     <header
       className={`fixed top-0 inset-x-0 z-50 flex items-center justify-between px-6 sm:px-12 lg:px-16 text-white transition-all duration-300 ${
         isScrolled
@@ -310,7 +331,7 @@ export function SiteHeader() {
         </a>
 
         <a
-          href="/#contacto"
+          href="/quiero-ayudar"
           onClick={() => setMenuOpen(false)}
           className={`px-5 py-2.5 rounded-full font-bold shadow-sm transition-all md:inline-flex items-center gap-2 whitespace-nowrap ${
             isScrolled
@@ -334,6 +355,8 @@ export function SiteHeader() {
         </div>
       </button>
     </header>
+    <ViscachaFloatButton />
+    </>
   );
 }
 
@@ -341,12 +364,21 @@ export function SiteFooter() {
   return (
     <footer id="contacto" className="relative bg-[#142b1f] text-white pt-14 pb-12 mt-44 sm:mt-56">
       <div className="absolute bottom-full left-0 right-0 w-full overflow-hidden pointer-events-none z-10 translate-y-[calc(18%+50px)]">
-        <img
-          src={getImageSrc(mountainFooterImage)}
-          alt=""
-          className="w-[140%] -ml-[20%] sm:w-[128%] sm:-ml-[14%] max-w-none h-auto object-bottom select-none block"
-        />
-        <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-b from-transparent via-[#142b1f]/80 to-[#142b1f]" />
+        <div className="relative w-full">
+          <img
+            src={getImageSrc(mountainFooterImage)}
+            alt=""
+            className="w-[140%] -ml-[20%] sm:w-[128%] sm:-ml-[14%] max-w-none h-auto object-bottom select-none block"
+          />
+          {/* Solo fundido abajo hacia el verde del footer (sin velo arriba sobre el equipo) */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-[42%] pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(to bottom, transparent 0%, rgba(20,43,31,0.35) 40%, #142b1f 100%)",
+            }}
+          />
+        </div>
       </div>
 
       <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-12 relative z-20">
@@ -398,17 +430,48 @@ export function SiteFooter() {
               <li><a href="/#inicio" className="hover:text-[#B7D84B] transition-colors">Inicio</a></li>
               <li><a href="/#nosotros" className="hover:text-[#B7D84B] transition-colors">¿Quiénes somos?</a></li>
               <li><a href="/#mapa" className="hover:text-[#B7D84B] transition-colors">Proyectos y Mapa</a></li>
-              <li><a href="/#contacto" className="hover:text-[#B7D84B] transition-colors">Política de Privacidad</a></li>
+              <li><a href="/quiero-ayudar#politicas" className="hover:text-[#B7D84B] transition-colors">Política de Privacidad</a></li>
             </ul>
-            <div className="flex items-center gap-4 pt-3">
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-neutral-300 hover:text-[#B7D84B] text-sm font-semibold transition-colors">
-                Instagram
+            <div className="flex items-center gap-5 pt-3">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                title="Instagram"
+                className="text-neutral-300 hover:text-[#B7D84B] transition-colors"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
               </a>
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-neutral-300 hover:text-[#B7D84B] text-sm font-semibold transition-colors">
-                Facebook
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                title="Facebook"
+                className="text-neutral-300 hover:text-[#B7D84B] transition-colors"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-neutral-300 hover:text-[#B7D84B] text-sm font-semibold transition-colors">
-                LinkedIn
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                className="text-neutral-300 hover:text-[#B7D84B] transition-colors"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect width="4" height="12" x="2" y="9" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
               </a>
             </div>
           </div>

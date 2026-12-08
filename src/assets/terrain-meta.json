@@ -1,0 +1,44 @@
+{
+  "loja": {
+    "minE": 120,
+    "maxE": 3807,
+    "span": 3687,
+    "bbox": {
+      "minLon": -80.57059568,
+      "maxLon": -79.04448332,
+      "minLat": -4.828153680000001,
+      "maxLat": -3.27031632
+    },
+    "size": 256,
+    "name": "Loja",
+    "aspect": 0.9796352297007426
+  },
+  "pichincha": {
+    "minE": 26,
+    "maxE": 5723,
+    "span": 5697,
+    "bbox": {
+      "minLon": -79.42507784,
+      "maxLon": -77.77144016,
+      "minLat": -0.72448088,
+      "maxLat": 0.35902588
+    },
+    "size": 256,
+    "name": "Pichincha",
+    "aspect": 1.5261904595777533
+  },
+  "galapagos": {
+    "minE": 11,
+    "maxE": 970,
+    "span": 959,
+    "bbox": {
+      "minLon": -91.74591824999999,
+      "maxLon": -90.10598875000001,
+      "minLat": -1.08940605,
+      "maxLat": 0.21299505
+    },
+    "size": 512,
+    "name": "Galápagos",
+    "aspect": 1.2591585648998451
+  }
+}

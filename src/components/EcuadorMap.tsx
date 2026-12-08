@@ -1,11 +1,19 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
+import dynamic from "next/dynamic";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 import continentGeo from "@/assets/ecuador-continent.json";
 import galapagosGeo from "@/assets/ecuador-galapagos.json";
 import ecuadorReliefImg from "@/assets/ecuador-relief-real.jpg";
 import galapagosReliefImg from "@/assets/galapagos-relief-real.jpg";
+
+const ProvinceTerrain3D = dynamic(() => import("@/components/ProvinceTerrain3D"), {
+  ssr: false,
+  loading: () => (
+    <div className="aspect-square w-full max-w-[350px] animate-pulse rounded-sm bg-[#E6D3B8]/70" />
+  ),
+});
 
 type GeoProp = ComponentProps<typeof Geographies>["geography"];
 const continentGeography = continentGeo as unknown as GeoProp;
@@ -106,7 +114,7 @@ export default function EcuadorMap({
   const galapagosImgUrl = getImgSrc(galapagosReliefImg);
 
   return (
-    <div className={`relative mx-auto lg:mx-0 w-full select-none ${fitViewport ? "max-w-none" : "max-w-[900px]"}`}>
+    <div className={`relative mx-auto lg:mx-0 select-none ${fitViewport ? "w-full max-w-none" : "w-[calc(100%-50px)] max-w-[820px]"}`}>
       
       {/* MAPA PRINCIPAL: ECUADOR CONTINENTAL (Sin efecto hover en provincias; solo los pines son interactivos) */}
       <div className={`relative mx-auto aspect-[1.04/1] w-full ${darkBg ? "drop-shadow-[0_0_18px_rgba(255,255,255,0.42)]" : "drop-shadow-[0_24px_42px_rgba(20,43,31,0.24)]"}`}>
@@ -309,7 +317,7 @@ export default function EcuadorMap({
 
         {/* ISLAS GALÁPAGOS CON RELIEVE REAL (Sin efecto hover en islas; solo el pin interactúa) */}
         <div
-          className={`absolute top-[3%] left-[2%] w-[22%] sm:w-[24%] aspect-square pointer-events-auto origin-center transition-transform duration-700 ${darkBg ? "drop-shadow-[0_0_14px_rgba(255,255,255,0.55)]" : "drop-shadow-[0_10px_18px_rgba(20,43,31,0.2)]"} ${
+          className={`absolute top-[3%] left-[2%] w-[calc(22%-50px)] sm:w-[calc(24%-50px)] aspect-square pointer-events-auto origin-center transition-transform duration-700 ${darkBg ? "drop-shadow-[0_0_14px_rgba(255,255,255,0.55)]" : "drop-shadow-[0_10px_18px_rgba(20,43,31,0.2)]"} ${
             isolatedStage === "isolated"
               ? galapagosRegion?.id === activeProjectId
                 ? "z-10 scale-[1.32]"
@@ -448,11 +456,6 @@ export default function EcuadorMap({
               </Marker>
             ))}
           </ComposableMap>
-
-          {/* Etiqueta sutil sin contenedor */}
-          <span className={`relative z-30 block text-center text-[11px] font-extrabold uppercase tracking-widest pointer-events-none -mt-1 ${darkBg ? "text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]" : galapagosRegion?.id === activeProjectId ? "text-[#B7D84B]" : "text-[#75B346]"}`}>
-            Islas Galápagos
-          </span>
         </div>
 
       </div>
@@ -594,137 +597,29 @@ export function ProvinceReliefGraphic({
   item,
   isActive,
   large = false,
+  onSelect,
+  highlightPinIndex = null,
+  pinImageSrc = null,
+  pinImageAlt = "",
 }: {
   item: IsolatedProvinceItem;
   isActive: boolean;
   large?: boolean;
+  onSelect?: () => void;
+  highlightPinIndex?: number | null;
+  pinImageSrc?: string | null;
+  pinImageAlt?: string;
 }) {
-  const continentImgUrl = getImgSrc(ecuadorReliefImg);
-  const galapagosImgUrl = getImgSrc(galapagosReliefImg);
-  const norm = normalizeName(item.province);
-  const isGalapagos = norm.includes("galapagos");
-  const viewBoxByProvince: Record<string, string> = {
-    loja: "165 535 200 200",
-    pichincha: "295 119 200 200",
-  };
-  const viewBox = viewBoxByProvince[norm] ?? "0 0 800 760";
-
   return (
-    <div
-      className={`relative aspect-square w-full transition-all duration-500 ${
-        large ? "max-w-[390px]" : "max-w-[350px]"
-      } ${
-        isActive
-          ? "drop-shadow-[0_30px_42px_rgba(12,14,11,0.55)]"
-          : "drop-shadow-[0_24px_34px_rgba(12,14,11,0.42)]"
-      }`}
-    >
-      {isGalapagos ? (
-        <ComposableMap
-          width={300}
-          height={300}
-          projection="geoMercator"
-          projectionConfig={{
-            center: [-90.5, -0.55],
-            scale: 6400,
-          }}
-          className="h-full w-full overflow-visible"
-        >
-          <defs>
-            <filter id={`relief-3d-gal-${item.id}`} x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="10" stdDeviation="6" floodColor="#0c0e0b" floodOpacity="0.48" />
-            </filter>
-            <pattern id={`iso-galapagos-${item.id}`} patternUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
-              <image
-                href={galapagosImgUrl}
-                x="0"
-                y="0"
-                width="300"
-                height="300"
-                preserveAspectRatio="none"
-                style={{ filter: "brightness(1.08) contrast(1.24) saturate(1.34)" }}
-              />
-            </pattern>
-          </defs>
-          <Geographies geography={galapagosGeography}>
-            {({ geographies }) =>
-              geographies.map((geo) => (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  fill={`url(#iso-galapagos-${item.id})`}
-                  filter={`url(#relief-3d-gal-${item.id})`}
-                  stroke="none"
-                  strokeWidth={0}
-                  style={{ outline: "none", pointerEvents: "none" }}
-                />
-              ))
-            }
-          </Geographies>
-          {item.pins.map((pin) => (
-            <Marker key={pin.id} coordinates={[pin.lng, pin.lat]}>
-              <circle r={5.5} fill="#E6D3B8" opacity={0.55} />
-              <circle r={3} fill="#F7F2E6" stroke="#6B3E1F" strokeWidth={1} />
-            </Marker>
-          ))}
-        </ComposableMap>
-      ) : (
-        <ComposableMap
-          width={800}
-          height={760}
-          viewBox={viewBox}
-          projection="geoMercator"
-          projectionConfig={{
-            center: [-78.55, -1.68],
-            scale: 6150,
-          }}
-          className="h-full w-full overflow-visible"
-        >
-          <defs>
-            <filter id={`relief-3d-${item.id}`} x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="6" stdDeviation="4.5" floodColor="#0c0e0b" floodOpacity="0.48" />
-            </filter>
-            <pattern id={`iso-continent-${item.id}`} patternUnits="userSpaceOnUse" x="0" y="0" width="800" height="760">
-              <image
-                href={continentImgUrl}
-                x="0"
-                y="0"
-                width="800"
-                height="760"
-                preserveAspectRatio="none"
-                style={{ filter: "brightness(1.06) contrast(1.24) saturate(1.35)" }}
-              />
-            </pattern>
-          </defs>
-          <Geographies geography={continentGeography}>
-            {({ geographies }) =>
-              geographies
-                .filter((geo) => {
-                  const pName = String((geo.properties as { name?: string } | undefined)?.name ?? "");
-                  return normalizeName(pName) === norm;
-                })
-                .map((geo) => (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    fill={`url(#iso-continent-${item.id})`}
-                    filter={`url(#relief-3d-${item.id})`}
-                    stroke="none"
-                    strokeWidth={0}
-                    style={{ outline: "none", pointerEvents: "none" }}
-                  />
-                ))
-            }
-          </Geographies>
-          {item.pins.map((pin) => (
-            <Marker key={pin.id} coordinates={[pin.lng, pin.lat]}>
-              <circle r={3.6} fill="#E6D3B8" opacity={0.6} />
-              <circle r={2.0} fill="#F7F2E6" stroke="#6B3E1F" strokeWidth={0.75} />
-            </Marker>
-          ))}
-        </ComposableMap>
-      )}
-    </div>
+    <ProvinceTerrain3D
+      item={item}
+      isActive={isActive}
+      large={large}
+      onSelect={onSelect}
+      highlightPinIndex={highlightPinIndex}
+      pinImageSrc={pinImageSrc}
+      pinImageAlt={pinImageAlt}
+    />
   );
 }
 
@@ -738,24 +633,29 @@ export function IsolatedProvincesRow({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-10 overflow-visible md:grid-cols-3 md:gap-8">
       {items.map((item) => {
         const isActive = activeId === item.id;
         return (
-          <button
+          <div
             key={item.id}
-            type="button"
-            onClick={() => onSelect(item.id)}
-            className={`group flex flex-col items-center text-center cursor-pointer transition-transform duration-500 ${
+            className={`group flex flex-col items-center overflow-visible text-center transition-transform duration-500 ${
               isActive ? "scale-[1.04]" : "hover:scale-[1.03]"
             }`}
           >
-            <ProvinceReliefGraphic item={item} isActive={isActive} />
-            <p className={`mt-2 text-xl font-extrabold ${isActive ? "text-[#142b1f]" : "text-[#6B3E1F]"}`}>
-              {item.title}
-            </p>
-            <p className="mt-0.5 max-w-xs text-xs text-[#6B3E1F]/80">{item.subtitle}</p>
-          </button>
+            {/* Click corto = detalle; arrastre = girar 3D (sin disparar detalle) */}
+            <ProvinceReliefGraphic item={item} isActive={isActive} onSelect={() => onSelect(item.id)} />
+            <button
+              type="button"
+              onClick={() => onSelect(item.id)}
+              className="mt-2 cursor-pointer"
+            >
+              <p className={`text-xl font-extrabold ${isActive ? "text-[#142b1f]" : "text-[#6B3E1F]"}`}>
+                {item.title}
+              </p>
+              <p className="mt-0.5 max-w-xs text-xs text-[#6B3E1F]/80">{item.subtitle}</p>
+            </button>
+          </div>
         );
       })}
     </div>

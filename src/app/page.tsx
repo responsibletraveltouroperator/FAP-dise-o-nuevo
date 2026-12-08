@@ -159,10 +159,14 @@ function CrossfadeImage({
   src,
   alt,
   className = "",
+  animationClass = "animate-crossfade",
+  delayMs = 0,
 }: {
   src: string;
   alt: string;
   className?: string;
+  animationClass?: string;
+  delayMs?: number;
 }) {
   const [layers, setLayers] = useState<{ src: string; alt: string; id: number }[]>([
     { src, alt, id: 0 },
@@ -183,8 +187,9 @@ function CrossfadeImage({
           key={layer.id}
           src={layer.src}
           alt={layer.alt}
+          style={idx > 0 && delayMs > 0 ? { animationDelay: `${delayMs}ms` } : undefined}
           className={`absolute inset-0 w-full h-full object-cover ${
-            idx > 0 ? "animate-crossfade" : ""
+            idx > 0 ? animationClass : ""
           } ${className}`}
         />
       ))}
@@ -386,138 +391,172 @@ const aboutItemsList = [
   }
 ];
 
-const galleryMosaicSlides = [
+const mainSponsorLogo = {
+  alt: "Responsible Travel",
+  src: "/imagenes/logos/Logo-RT.webp",
+};
+
+const allianceLogos = [
   {
-    main: { src: "/imagenes/Acciones%20FAP/IMG_1083.webp", alt: "Trabajo en comunidad" },
-    topSq1: { src: "/imagenes/Acciones%20FAP/0e312d84-762d-4031-a0b0-bdbe32523d1b.webp", alt: "Actividad territorial" },
-    topSq2: { src: "/imagenes/Acciones%20FAP/762fff4f-dbcf-48ef-9aa8-c7e9c50d999b.webp", alt: "Siembra comunitaria" },
-    topRect: { src: "/imagenes/Acciones%20FAP/20231028_084735.webp", alt: "Brigada ambiental" },
-    botRect: { src: "/imagenes/Acciones%20FAP/IMG_20251215_114154.webp", alt: "Acción en campo" },
-    botSq1: { src: "/imagenes/Acciones%20FAP/IMG_3377.webp", alt: "Vivero y plántulas" },
-    botSq2: { src: "/imagenes/Acciones%20FAP/IMG_1029.webp", alt: "Reforestación en territorio" },
+    alt: "CAF International",
+    src: "/imagenes/logos/CAF%20international-clear-bw-light.png",
+    box: "h-[192px] w-[192px] sm:h-[208px] sm:w-[208px]",
+    img: "h-[86%] w-[86%]",
   },
   {
-    main: { src: "/imagenes/Acciones%20FAP/IMG_1155.webp", alt: "Participación comunitaria" },
-    topSq1: { src: "/imagenes/Acciones%20FAP/IMG_3378.webp", alt: "Cuidado de especies nativas" },
-    topSq2: { src: "/imagenes/Acciones%20FAP/IMG_1107.webp", alt: "Jornada en vivero" },
-    topRect: { src: "/imagenes/Acciones%20FAP/20230824_102414.webp", alt: "Encuentro territorial" },
-    botRect: { src: "/imagenes/Acciones%20FAP/IMG_1158.webp", alt: "Trabajo junto a la comunidad" },
-    botSq1: { src: "/imagenes/Acciones%20FAP/IMG_1182.webp", alt: "Jornada de siembra" },
-    botSq2: { src: "/imagenes/Acciones%20FAP/IMG_1207.webp", alt: "Voluntariado activo" },
+    alt: "Maecenata Stiftung",
+    src: "/imagenes/logos/MAECENATA-clear-bw-light.png",
+    box: "h-[192px] w-[192px] sm:h-[208px] sm:w-[208px]",
+    img: "h-[88%] w-[88%]",
+  },
+  {
+    alt: "Premios Verdes",
+    src: "/imagenes/logos/PV1-clear-bw.png",
+    box: "h-[192px] w-[260px] sm:h-[208px] sm:w-[280px]",
+    img: "h-full w-full scale-[1.15]",
+  },
+  {
+    alt: "Zoological Association of America",
+    src: "/imagenes/logos/ZAA%20logo%20with%20tagline%20white-clear-bw.png",
+    box: "h-[192px] w-[210px] sm:h-[208px] sm:w-[228px]",
+    img: "h-[80%] w-[80%]",
   },
 ];
 
+const accionesFapPool = [
+  "IMG_1083.webp",
+  "0e312d84-762d-4031-a0b0-bdbe32523d1b.webp",
+  "762fff4f-dbcf-48ef-9aa8-c7e9c50d999b.webp",
+  "20231028_084735.webp",
+  "IMG_20251215_114154.webp",
+  "IMG_3377.webp",
+  "IMG_1029.webp",
+  "IMG_1155.webp",
+  "IMG_3378.webp",
+  "IMG_1107.webp",
+  "20230824_102414.webp",
+  "IMG_1158.webp",
+  "IMG_1182.webp",
+  "IMG_1207.webp",
+  "2.webp",
+  "20221008_091221.webp",
+  "20230824_103140.webp",
+  "20230825_092802.webp",
+  "20230825_101038.webp",
+  "45f9caef-64a7-4c10-ad52-2feb9f68b2e5.webp",
+  "6 (1).webp",
+  "8.webp",
+  "9.webp",
+  "Camila Samaniego.webp",
+  "Copia de PHOTO-2024-11-20-19-43-37.webp",
+  "Copia de PHOTO-2024-12-05-10-54-35.webp",
+  "Green Guaba named.webp",
+  "IMG-20250301-WA0016.webp",
+  "IMG_1184.webp",
+  "IMG_1197.webp",
+  "IMG_1208.webp",
+  "IMG_1229.webp",
+  "IMG_3351.webp",
+  "IMG_4030.webp",
+  "IMG_4037.webp",
+  "IMG_4049.webp",
+  "IMG_4067.webp",
+  "IMG_4102.webp",
+  "IMG_4196.webp",
+  "IMG_4385.webp",
+  "IMG_6313.webp",
+  "IMG_6317.webp",
+  "IMG_6321.webp",
+  "IMG_6511.webp",
+  "IMG_8910 (1).webp",
+  "IMG_9040 (1).webp",
+  "Johana Caicedo.webp",
+  "Nelson Gempp 2.webp",
+  "Responsible Travel.webp",
+  "WhatsApp Image 2021-08-19 at 17.39.28.webp",
+  "WhatsApp Image 2022-10-11 at 09.52.32.webp",
+  "WhatsApp Image 2023-01-05 at 16.49.24 (5).webp",
+  "WhatsApp Image 2023-01-06 at 09.12.34.webp",
+  "WhatsApp Image 2023-01-06 at 09.12.37.webp",
+  "WhatsApp Image 2023-01-11 at 12.28.57 (7).webp",
+  "WhatsApp Image 2023-06-29 at 8.14.16 AM.webp",
+  "WhatsApp Image 2025-01-09 at 12.40.51 PM (12).webp",
+  "_DSC0943.webp",
+  "_DSC0960.webp",
+  "_DSC0971.webp",
+  "_DSC1566.webp",
+  "_DSC3065.webp",
+  "_MG_0006.webp",
+  "_MG_0022.webp",
+  "_MG_0023.webp",
+  "_MG_0036.webp",
+  "_MG_0037.webp",
+  "_MG_0056.webp",
+  "_MG_0057.webp",
+  "_MG_0083.webp",
+  "_MG_0103.webp",
+  "_MG_0107.webp",
+].map((filename) => `/imagenes/Acciones%20FAP/${encodeURIComponent(filename)}`);
+
 const GalleryCarousel = memo(function GalleryCarousel() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const posRef = useRef(0);
-  const halfWidthRef = useRef(0);
-  const dragRef = useRef<{ active: boolean; startX: number; startPos: number }>({
-    active: false,
-    startX: 0,
-    startPos: 0,
-  });
+  const [batchIndex, setBatchIndex] = useState(0);
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const measure = () => {
-      halfWidthRef.current = track.scrollWidth / 2;
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(track);
-
-    let rafId: number;
-    let lastTime: number | null = null;
-    const speedPxPerSec = 42;
-
-    const step = (time: number) => {
-      const halfWidth = halfWidthRef.current;
-      if (lastTime !== null && !dragRef.current.active && halfWidth > 0) {
-        const dt = Math.min((time - lastTime) / 1000, 0.05);
-        posRef.current = (posRef.current + speedPxPerSec * dt) % halfWidth;
-        track.style.transform = `translate3d(${-posRef.current}px, 0, 0)`;
-      }
-      lastTime = time;
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-    };
+    const timer = setInterval(() => {
+      setBatchIndex((prev) => prev + 1);
+    }, 5500);
+    return () => clearInterval(timer);
   }, []);
 
+  // Precarga silenciosa del siguiente lote de 7 fotos para transiciones sin parpadeo
+  useEffect(() => {
+    const nextStart = (batchIndex + 1) * 7;
+    for (let slot = 0; slot < 7; slot++) {
+      const img = new window.Image();
+      img.src = accionesFapPool[(nextStart + slot) % accionesFapPool.length];
+    }
+  }, [batchIndex]);
+
+  const currentStart = batchIndex * 7;
+  const currentImages = Array.from({ length: 7 }, (_, slot) => {
+    const idx = (currentStart + slot) % accionesFapPool.length;
+    return {
+      src: accionesFapPool[idx],
+      alt: `Vivencias y territorio — Fundación Amazonía Productiva (${idx + 1})`,
+    };
+  });
+
   return (
-    <div
-      className="w-full overflow-hidden select-none cursor-grab active:cursor-grabbing touch-pan-y"
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        dragRef.current = {
-          active: true,
-          startX: e.clientX,
-          startPos: posRef.current,
-        };
-      }}
-      onPointerMove={(e) => {
-        if (!dragRef.current.active || !trackRef.current) return;
-        const halfWidth = halfWidthRef.current;
-        if (halfWidth <= 0) return;
-        const delta = dragRef.current.startX - e.clientX;
-        let next = (dragRef.current.startPos + delta) % halfWidth;
-        if (next < 0) next += halfWidth;
-        posRef.current = next;
-        trackRef.current.style.transform = `translate3d(${-next}px, 0, 0)`;
-      }}
-      onPointerUp={() => {
-        dragRef.current.active = false;
-      }}
-      onPointerCancel={() => {
-        dragRef.current.active = false;
-      }}
-    >
-      <div
-        ref={trackRef}
-        className="flex w-max gap-0.5 bg-[#0c0e0b]"
-        style={{ willChange: "transform", backfaceVisibility: "hidden" }}
-      >
-        {[...galleryMosaicSlides, ...galleryMosaicSlides].map((slide, idx) => (
-          <div
-            key={idx}
-            className="w-screen shrink-0 grid grid-cols-2 md:grid-cols-6 gap-0.5 bg-[#0c0e0b]"
-          >
-            <div className="col-span-2 row-span-2 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
-              <img src={slide.main.src} alt={slide.main.alt} draggable={false} loading="eager" fetchPriority={idx === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover" />
-            </div>
-            <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
-              <img src={slide.topSq1.src} alt={slide.topSq1.alt} draggable={false} loading="eager" fetchPriority={idx === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover" />
-            </div>
-            <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
-              <img src={slide.topSq2.src} alt={slide.topSq2.alt} draggable={false} loading="eager" fetchPriority={idx === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover" />
-            </div>
-            <div className="col-span-2 aspect-[2/1] rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
-              <img src={slide.topRect.src} alt={slide.topRect.alt} draggable={false} loading="eager" fetchPriority={idx === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover" />
-            </div>
-            <div className="col-span-2 aspect-[2/1] rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
-              <img src={slide.botRect.src} alt={slide.botRect.alt} draggable={false} loading="eager" fetchPriority={idx === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover" />
-            </div>
-            <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
-              <img src={slide.botSq1.src} alt={slide.botSq1.alt} draggable={false} loading="eager" fetchPriority={idx === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover" />
-            </div>
-            <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
-              <img src={slide.botSq2.src} alt={slide.botSq2.alt} draggable={false} loading="eager" fetchPriority={idx === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover" />
-            </div>
-          </div>
-        ))}
+    <div className="w-full overflow-hidden select-none bg-[#0c0e0b]">
+      <div className="w-full grid grid-cols-2 md:grid-cols-6 gap-0.5 bg-[#0c0e0b]">
+        <div className="col-span-2 row-span-2 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
+          <CrossfadeImage src={currentImages[0].src} alt={currentImages[0].alt} animationClass="animate-soft-dissolve" delayMs={0} className="hover:scale-[1.03] transition-transform duration-700" />
+        </div>
+        <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
+          <CrossfadeImage src={currentImages[1].src} alt={currentImages[1].alt} animationClass="animate-soft-dissolve" delayMs={90} className="hover:scale-[1.03] transition-transform duration-700" />
+        </div>
+        <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
+          <CrossfadeImage src={currentImages[2].src} alt={currentImages[2].alt} animationClass="animate-soft-dissolve" delayMs={180} className="hover:scale-[1.03] transition-transform duration-700" />
+        </div>
+        <div className="col-span-2 aspect-[2/1] rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
+          <CrossfadeImage src={currentImages[3].src} alt={currentImages[3].alt} animationClass="animate-soft-dissolve" delayMs={270} className="hover:scale-[1.03] transition-transform duration-700" />
+        </div>
+        <div className="col-span-2 aspect-[2/1] rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
+          <CrossfadeImage src={currentImages[4].src} alt={currentImages[4].alt} animationClass="animate-soft-dissolve" delayMs={150} className="hover:scale-[1.03] transition-transform duration-700" />
+        </div>
+        <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
+          <CrossfadeImage src={currentImages[5].src} alt={currentImages[5].alt} animationClass="animate-soft-dissolve" delayMs={240} className="hover:scale-[1.03] transition-transform duration-700" />
+        </div>
+        <div className="col-span-1 aspect-square rounded-none overflow-hidden bg-[#0c0e0b]" style={{ contain: "layout paint" }}>
+          <CrossfadeImage src={currentImages[6].src} alt={currentImages[6].alt} animationClass="animate-soft-dissolve" delayMs={330} className="hover:scale-[1.03] transition-transform duration-700" />
+        </div>
       </div>
     </div>
   );
 });
 
 export default function Page() {
-  const [selectedCategory, setSelectedCategory] = useState<"proyectos" | "experiencias" | "empresas" | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<"proyectos" | "experiencias" | "empresas">("proyectos");
   const [selectedThemeFilter, setSelectedThemeFilter] = useState<"all" | ThemeCategory>("all");
   const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
   const themeDropdownRef = useRef<HTMLDivElement>(null);
@@ -531,27 +570,48 @@ export default function Page() {
   const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [galleryTick, setGalleryTick] = useState(0);
   const [heroStatIndex, setHeroStatIndex] = useState(0);
+  const [mapaCurtain, setMapaCurtain] = useState(false);
+  const mapaCurtainTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mapaSectionRef = useRef<HTMLElement>(null);
+  const mapaParallaxImgRef = useRef<HTMLDivElement>(null);
+
+  const switchMapaCategory = (cat: "proyectos" | "experiencias" | "empresas") => {
+    if (cat === selectedCategory) return;
+    if (mapaCurtainTimerRef.current) clearTimeout(mapaCurtainTimerRef.current);
+    setMapaCurtain(true);
+    mapaCurtainTimerRef.current = setTimeout(() => {
+      setSelectedCategory(cat);
+      setSelectedThemeFilter("all");
+      setMapSelectedProjectId(null);
+      setIsProyectosPaused(false);
+      setActiveProjectId("");
+      setAutoCycleMap(cat === "proyectos");
+      setThemeDropdownOpen(false);
+      // Suelta la cortina tras el cambio de contenido
+      mapaCurtainTimerRef.current = setTimeout(() => setMapaCurtain(false), 40);
+    }, 420);
+  };
 
   const heroStats = [
     {
-      value: "+150K",
-      label: "Árboles Protegidos",
+      value: "7,000",
+      label: "Árboles Plantados",
       sub: "Reforestación y conservación activa",
     },
     {
-      value: "42",
-      label: "Comunidades Activas",
-      sub: "Acompañadas en territorio",
-    },
-    {
-      value: "+1.200",
-      label: "Infantes y Familias",
+      value: "20",
+      label: "Infantes Patrocinados",
       sub: "Con oportunidades directas",
     },
     {
-      value: "38",
-      label: "Emprendimientos",
-      sub: "Sostenibles en marcha",
+      value: "331",
+      label: "Libros Donados",
+      sub: "Educación y cultura en territorio",
+    },
+    {
+      value: "5",
+      label: "Emprendimientos Apoyados",
+      sub: "Economía sostenible en marcha",
     },
   ];
 
@@ -560,6 +620,12 @@ export default function Page() {
       setHeroStatIndex((prev) => (prev + 1) % 4);
     }, 3800);
     return () => clearInterval(statTimer);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (mapaCurtainTimerRef.current) clearTimeout(mapaCurtainTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -632,9 +698,9 @@ export default function Page() {
     return () => clearInterval(textTimer);
   }, [isNosotrosPaused]);
 
-  // Auto-recorrido inicial en el mapa: llega en vista general marfil y luego va seleccionando cada proyecto como si se tocara su pin
+  // Auto-recorrido inicial en el mapa: va pasando cada proyecto en la pestaña de Proyectos
   useEffect(() => {
-    if (!autoCycleMap) return;
+    if (!autoCycleMap || selectedCategory !== "proyectos") return;
     const projectIds = projectsList.filter((p) => p.category === "proyectos").map((p) => p.id);
     if (projectIds.length === 0) return;
 
@@ -646,18 +712,17 @@ export default function Page() {
         step = (step + 1) % projectIds.length;
         const nextId = projectIds[step];
         setActiveProjectId(nextId);
-        setSelectedCategory("proyectos");
         setMapSelectedProjectId(nextId);
       };
       advance();
       intervalId = setInterval(advance, 4200);
-    }, 3200);
+    }, 2400);
 
     return () => {
       clearTimeout(startTimer);
       if (intervalId) clearInterval(intervalId);
     };
-  }, [autoCycleMap]);
+  }, [autoCycleMap, selectedCategory]);
 
   // Cuando está abierta la lista de Proyectos (marfil), va rotando suavemente cada proyecto
   useEffect(() => {
@@ -710,19 +775,95 @@ export default function Page() {
     .filter((p) => provinceByProjectId[p.id])
     .map((p) => ({ id: p.id, province: provinceByProjectId[p.id] }));
   const currentProject = projectsList.find(p => p.id === activeProjectId);
-  const mapaEdgeMask =
-    "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 2%, rgba(0,0,0,0.16) 4.5%, rgba(0,0,0,0.42) 7.5%, rgba(0,0,0,0.75) 10.5%, black 14%, black 90%, rgba(0,0,0,0.75) 92.2%, rgba(0,0,0,0.42) 94.5%, rgba(0,0,0,0.16) 96.8%, rgba(0,0,0,0.04) 98.5%, transparent 100%)";
-  const hasDarkPhotoBg =
-    selectedCategory !== null || mapSelectedProjectId !== null;
+  const hasDarkPhotoBg = true;
+  const cutoutBgByProjectId: Record<string, { src: string; alt: string; restOffsetY: number }> = {
+    "chaka-sucua": {
+      src: "/imagenes/imagenesSF/Aula%20aislada%20con%20alumnos%20y%20profesor.png",
+      alt: "Aula aislada con alumnos y profesor",
+      restOffsetY: 0,
+    },
+    "loma-delgada": {
+      src: "/imagenes/imagenesSF/paisaje_original_sin_cielo.png",
+      alt: "Paisaje de Loma Delgada sin cielo",
+      restOffsetY: 115,
+    },
+    "abejas-purunuma": {
+      src: "/imagenes/imagenesSF/paisaje_02_sin_cielo_limpio.png",
+      alt: "Paisaje de Abejas Purunuma sin cielo",
+      restOffsetY: 115,
+    },
+  };
+  const isExperienciasBg = selectedCategory === "experiencias";
+  const activeCutoutBg = isExperienciasBg
+    ? {
+        src: "/imagenes/imagenesSF/recorte_diagonal_organico3.png?v=2",
+        alt: "Voluntariado en territorio",
+        // Anclada abajo; no supera el alto de la sección (overflow del contenedor la corta)
+        restOffsetY: 0,
+        softRightFade: false,
+        // Más ancha y alta hasta ~centro-derecha; el excedente se corta abajo (overflow)
+        objectClass: "object-contain object-left-bottom origin-bottom-left",
+        frameClass:
+          "absolute left-0 bottom-[-100px] w-[148%] max-w-none h-[128%] will-change-transform select-none",
+      }
+    : (() => {
+        const base = cutoutBgByProjectId[mapSelectedProjectId || activeProjectId] ?? null;
+        return base
+          ? {
+              ...base,
+              softRightFade: false,
+              objectClass: "object-contain object-bottom",
+              frameClass: "absolute inset-x-0 bottom-0 w-full h-[116%] will-change-transform select-none",
+            }
+          : null;
+      })();
+  const isCutoutBg = activeCutoutBg !== null;
+  // Foto de fondo → texto blanco; en Vive la Experiencia → verde bosque (marfil)
+  const isDarkMapaText = hasDarkPhotoBg && !isExperienciasBg;
+
+  useEffect(() => {
+    if (!activeCutoutBg) return;
+
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      const section = mapaSectionRef.current;
+      const img = mapaParallaxImgRef.current;
+      if (!section || !img) return;
+
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const startTop = vh * 0.95;
+      const endTop = 0;
+      const progress = Math.min(1, Math.max(0, (startTop - rect.top) / (startTop - endTop)));
+      const rawOffset = activeCutoutBg.restOffsetY - 130 * (1 - progress);
+      // En experiencias evitamos offset negativo para no abrir hueco bajo la imagen
+      const offsetY = isExperienciasBg ? Math.max(0, rawOffset) : rawOffset;
+      img.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0)`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [activeCutoutBg, isExperienciasBg]);
   const activeBgPhoto =
     selectedCategory === "proyectos" && !mapSelectedProjectId
       ? "/imagenes/Paisajes%20FAP/20230825_153557.webp"
       : currentProject?.bgPhoto ||
-        (selectedCategory === "experiencias"
-          ? mapaExperienciasImg
-          : selectedCategory === "empresas"
-            ? mapaEmpresasImg
-            : "/imagenes/Paisajes%20FAP/20230825_153557.webp");
+        (selectedCategory === "empresas"
+          ? mapaEmpresasImg
+          : "/imagenes/Paisajes%20FAP/20230825_153557.webp");
 
   return (
     <main
@@ -767,7 +908,7 @@ export default function Page() {
           <div className="overflow-hidden pt-1">
             <div className="animate-line-reveal-delay-2">
               <a
-                href="#contacto"
+                href="/quiero-ayudar"
                 className="inline-flex items-center gap-2 bg-[#142b1f] text-white px-8 py-4 rounded-xl font-bold text-base hover:bg-[#1e3d2d] shadow-xl hover:shadow-[#142b1f]/25 transition-all"
               >
                 Quiero ayudar / Donar
@@ -794,7 +935,7 @@ export default function Page() {
       {/* ============================================================== */}
       {/* 2. QUIÉNES SOMOS (COLLAGE MITAD IZQUIERDA GRANDE Y ROTATIVO + 4 VIÑETAS) */}
       {/* ============================================================== */}
-      <section id="nosotros" className="py-24 w-full">
+      <section id="nosotros" className="pt-24 pb-[60px] w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center lg:gap-x-4">
           
           {/* Lado izquierdo: collage fijo acoplado en bloque parejo con altura más compacta */}
@@ -914,135 +1055,152 @@ export default function Page() {
       {/* ============================================================== */}
       {/* 4. MAPA TOPOGRÁFICO DE ECUADOR CON GALÁPAGOS & FILTROS (FONDO FULL WIDTH) */}
       {/* ============================================================== */}
-      <section id="mapa" className="relative mt-10 sm:mt-14 mb-0 pt-32 pb-40 sm:pt-36 sm:pb-44 w-full px-4 sm:px-8 lg:pl-0 lg:pr-10 overflow-hidden">
+      <section
+        ref={mapaSectionRef}
+        id="mapa"
+        className="relative mt-4 sm:mt-6 mb-0 pt-8 pb-12 sm:pt-10 sm:pb-14 w-full px-4 sm:px-8 lg:pl-0 lg:pr-10 overflow-hidden"
+      >
         
-        {/* Fondo full width: fusión progresiva hacia marfil opaco en bordes superior e inferior + cortina marfil */}
+        {/* Fondo full width: foto normal o aula recortada con parallax al scroll para Apadrina un Niño */}
         <div
           className={`absolute inset-0 z-0 pointer-events-none w-full h-full overflow-hidden transition-opacity duration-700 ease-out ${
             hasDarkPhotoBg ? "opacity-100" : "opacity-0"
           }`}
         >
-          <CrossfadeImage
-            src={getImageSrc(activeBgPhoto)}
-            alt=""
-            className="opacity-90"
-          />
+          {activeCutoutBg ? (
+            <div className="absolute inset-0 bg-[#F7F2E6]">
+              <div
+                ref={mapaParallaxImgRef}
+                className={activeCutoutBg.frameClass}
+                style={
+                  activeCutoutBg.softRightFade
+                    ? {
+                        // Difuminado mínimo solo en el borde derecho (casi imperceptible)
+                        maskImage:
+                          "linear-gradient(90deg, #000 0%, #000 92%, rgba(0,0,0,0.8) 97%, transparent 100%)",
+                        WebkitMaskImage:
+                          "linear-gradient(90deg, #000 0%, #000 92%, rgba(0,0,0,0.8) 97%, transparent 100%)",
+                      }
+                    : undefined
+                }
+              >
+                <img
+                  key={activeCutoutBg.src}
+                  src={activeCutoutBg.src}
+                  alt={activeCutoutBg.alt}
+                  className={`w-full h-full animate-crossfade ${activeCutoutBg.objectClass}`}
+                />
+                {/* Blur solo sobre píxeles de la imagen (experiencias ya trae desenfoque en la foto) */}
+                {!isExperienciasBg && (
+                  <div
+                    className="absolute inset-y-0 left-0 w-[64%] backdrop-blur-[3.5px]"
+                    style={{
+                      maskImage: "linear-gradient(to right, black 50%, transparent 100%)",
+                      WebkitMaskImage: "linear-gradient(to right, black 50%, transparent 100%)",
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="absolute inset-0 bg-[#F7F2E6]">
+              {/* Foto a pantalla completa otra vez; solo blur suave a la izq. (sin tinte oscuro ni máscara que deje hueco blanco) */}
+              <CrossfadeImage
+                src={getImageSrc(activeBgPhoto)}
+                alt=""
+                className="opacity-100"
+              />
+              <div
+                className="absolute inset-y-0 left-0 w-[64%] backdrop-blur-[3.5px]"
+                style={{
+                  maskImage: "linear-gradient(to right, black 50%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to right, black 50%, transparent 100%)",
+                }}
+              />
+            </div>
+          )}
+          {/* Cortina marfil: se dispara al cambiar entre las 3 viñetas (ida y vuelta) */}
           <div
-            className="absolute inset-y-0 left-0 w-[64%] backdrop-blur-[3.5px]"
-            style={{
-              maskImage: "linear-gradient(to right, black 50%, transparent 100%)",
-              WebkitMaskImage: "linear-gradient(to right, black 50%, transparent 100%)",
-            }}
-          />
-          <div className="absolute inset-0 bg-[#0c0e0b]/35 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#0c0e0b]/45 lg:via-[#0c0e0b]/15 lg:to-transparent" />
-          {/* Fusión progresiva a marfil opaco (#F7F2E6) en borde superior e inferior */}
-          <div
-            className="absolute inset-x-0 top-0 h-28 sm:h-36"
-            style={{
-              background:
-                "linear-gradient(to bottom, #F7F2E6 0%, rgba(247,242,230,0.88) 22%, rgba(247,242,230,0.52) 52%, rgba(247,242,230,0.18) 78%, rgba(247,242,230,0) 100%)",
-            }}
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 h-28 sm:h-36"
-            style={{
-              background:
-                "linear-gradient(to top, #F7F2E6 0%, rgba(247,242,230,0.88) 22%, rgba(247,242,230,0.52) 52%, rgba(247,242,230,0.18) 78%, rgba(247,242,230,0) 100%)",
-            }}
-          />
-          {/* Cortina suave marfil que entra de derecha a izquierda para cubrir la imagen al regresar a categorías */}
-          <div
-            className={`absolute inset-0 bg-gradient-to-l from-[#F7F2E6] via-[#F7F2E6]/95 to-[#F7F2E6]/75 transition-all duration-700 ease-out ${
-              hasDarkPhotoBg ? "translate-x-full opacity-0" : "translate-x-0 opacity-100"
+            className={`absolute inset-0 z-[5] bg-gradient-to-l from-[#F7F2E6] via-[#F7F2E6] to-[#F7F2E6]/90 transition-all duration-500 ease-out ${
+              mapaCurtain ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
             }`}
           />
         </div>
 
         <div className="relative z-10 w-full">
-          
+          {/* PESTAÑAS SUPERIORES DE CATEGORÍAS (CENTRADAS Y LÍNEA AJUSTADA AL ANCHO DE LAS PESTAÑAS) */}
+          <div className="relative z-30 w-full flex justify-center px-4 mt-7 sm:mt-9 mb-2">
+            <div className="inline-flex flex-wrap justify-center items-center gap-6 sm:gap-10 border-b border-[#142b1f]/20">
+              {(["proyectos", "experiencias", "empresas"] as const).map((cat) => {
+                const isActiveTab = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => switchMapaCategory(cat)}
+                    className={`pb-3 text-sm sm:text-base font-bold tracking-tight transition-colors border-b-2 -mb-px cursor-pointer ${
+                      isActiveTab
+                        ? "border-[#142b1f] text-[#142b1f]"
+                        : "border-transparent text-[#142b1f]/60 hover:text-[#142b1f]"
+                    }`}
+                  >
+                    {categoryLabels[cat]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
             
-            {/* LADO IZQUIERDO: EL MAPA TOPOGRÁFICO REAL CON MARGEN LIGERO AL BORDE IZQUIERDO */}
-            <div className="lg:col-span-7 relative flex flex-col items-start justify-center lg:pl-[70px]">
-              <EcuadorMap
-                projects={visibleMapProjects}
-                activeProjectId={activeProjectId}
-                highlightRegions={mapHighlightRegions}
-                showLegend={false}
-                darkBg={hasDarkPhotoBg}
-                onSelectProject={(proj) => {
-                  setAutoCycleMap(false);
-                  setActiveProjectId(proj.id);
-                  setSelectedCategory(proj.category);
-                  setMapSelectedProjectId(proj.id);
-                }}
-              />
+            {/* LADO IZQUIERDO: MAPA TOPOGRÁFICO O IMAGEN DE VOLUNTARIADO EN "VIVE LA EXPERIENCIA" */}
+            <div className="lg:col-span-7 relative flex flex-col items-start justify-center lg:pl-[70px] lg:-mt-10">
+              {selectedCategory === "experiencias" ? (
+                /* Misma caja/aspecto que EcuadorMap para conservar el alto de la sección */
+                <div
+                  className="relative mx-auto lg:mx-0 w-[calc(100%-50px)] max-w-[820px] select-none"
+                  aria-hidden
+                >
+                  <div className="relative mx-auto aspect-[1.04/1] w-full" />
+                </div>
+              ) : (
+                <EcuadorMap
+                  projects={visibleMapProjects}
+                  activeProjectId={activeProjectId}
+                  highlightRegions={mapHighlightRegions}
+                  showLegend={false}
+                  darkBg={isDarkMapaText}
+                  onSelectProject={(proj) => {
+                    setAutoCycleMap(false);
+                    setActiveProjectId(proj.id);
+                    setSelectedCategory(proj.category);
+                    setMapSelectedProjectId(proj.id);
+                  }}
+                />
+              )}
             </div>
 
             {/* LADO DERECHO: DISEÑO FINO Y FORMAL (CENTRADO ENTRE EL MAPA Y EL BORDE DERECHO) */}
-            <div className={`lg:col-span-5 space-y-5 ${mapSelectedProjectId ? "lg:self-end lg:pb-24 lg:pl-12 lg:pr-8" : "lg:pl-0 lg:pr-12 xl:pr-16"} ${hasDarkPhotoBg ? "drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]" : ""}`}>
+            <div className={`lg:col-span-5 space-y-5 ${mapSelectedProjectId ? "lg:self-end lg:pb-24 lg:pl-12 lg:pr-8" : isExperienciasBg ? "lg:pl-[130px] lg:pr-12 xl:pr-16" : "lg:pl-0 lg:pr-12 xl:pr-16"} ${isDarkMapaText ? "drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]" : ""}`}>
               
               {/* ENCABEZADO (se oculta en vista de punto seleccionado para dejar solo la ficha limpia abajo) */}
               {!mapSelectedProjectId && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className={`inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase ${hasDarkPhotoBg ? "text-white/90" : "text-[#2E6B3F]"}`}>
-                      <span className={`w-2 h-2 rounded-full ${hasDarkPhotoBg ? "bg-[#75B346]" : "bg-[#2E6B3F]"}`} />
-                      Territorio de Acción
-                    </div>
-                    {selectedCategory && (
-                      <button
-                        onClick={() => {
-                          setAutoCycleMap(false);
-                          setSelectedCategory(null);
-                          setMapSelectedProjectId(null);
-                          setActiveProjectId("");
-                        }}
-                        className={`text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer group uppercase tracking-wider ${
-                          hasDarkPhotoBg ? "text-white/90 hover:text-[#75B346]" : "text-[#2E6B3F] hover:text-[#142b1f]"
-                        }`}
-                      >
-                        <span className="group-hover:-translate-x-1 transition-transform">←</span> Volver a categorías
-                      </button>
-                    )}
+                  <div className={`inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase ${isDarkMapaText ? "text-white/90" : "text-[#2E6B3F]"}`}>
+                    <span className={`w-2 h-2 rounded-full ${isDarkMapaText ? "bg-[#75B346]" : "bg-[#2E6B3F]"}`} />
+                    Territorio de Acción
                   </div>
 
-                  {selectedCategory ? (
-                    <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight animate-fadeIn ${hasDarkPhotoBg ? "text-white" : "text-[#142b1f]"}`}>
-                      {categoryLabels[selectedCategory]}
-                    </h2>
-                  ) : (
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#142b1f] tracking-tight leading-tight">
-                      Formas de<br />
-                      <span className="text-[#75B346]">sumarte al cambio</span>
-                    </h2>
-                  )}
+                  <h2
+                    key={`title-${selectedCategory}`}
+                    className={`${isExperienciasBg ? "text-3xl sm:text-4xl lg:text-5xl" : "text-2xl sm:text-3xl lg:text-4xl"} font-extrabold tracking-tight leading-tight animate-fadeIn ${isDarkMapaText ? "text-white" : "text-[#142b1f]"}`}
+                  >
+                    {categoryLabels[selectedCategory]}
+                  </h2>
                 </div>
               )}
 
-              {/* 1. VISTA INICIAL: AL ENTRAR ESTÁN SOLO LAS TRES CATEGORÍAS (FINAS, SIN PASTILLAS) */}
-              {!selectedCategory ? (
-                <div className="divide-y divide-black/15 pt-2 border-t border-b border-black/15">
-                  {(["proyectos", "experiencias", "empresas"] as const).map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => {
-                        setAutoCycleMap(false);
-                        setSelectedCategory(cat);
-                        setSelectedThemeFilter("all");
-                        setMapSelectedProjectId(null);
-                        setActiveProjectId("");
-                      }}
-                      className="w-full py-5 text-left flex items-center justify-between text-[#142b1f] hover:text-[#2E6B3F] transition-colors group cursor-pointer"
-                    >
-                      <span className="text-lg sm:text-xl font-bold tracking-tight">
-                        {categoryLabels[cat]}
-                      </span>
-                      <ChevronRight className="w-5 h-5 text-neutral-400 group-hover:text-[#2E6B3F] group-hover:translate-x-1 transition-all" />
-                    </button>
-                  ))}
-                </div>
-              ) : mapSelectedProjectId ? (
+              {mapSelectedProjectId ? (
                 /* 2. SI ENTRÓ DESDE EL MAPA: ESTILO MINIMALISTA (BARRA VERTICAL + CATEGORÍA EN PEQUEÑO + TÍTULO DEL PROYECTO + TEXTO ABAJO + FLECHA) */
                 (() => {
                   const proj = projectsList.find(p => p.id === mapSelectedProjectId) || currentProject || projectsList[0];
@@ -1054,17 +1212,23 @@ export default function Page() {
                       <Link
                         href={proj.ctaLink}
                         onClick={() => setAutoCycleMap(false)}
-                        className="block border-l-2 border-[#B7D84B] pl-3.5 py-0.5 group cursor-pointer"
+                        className={`block border-l-2 pl-3.5 py-0.5 group cursor-pointer ${isDarkMapaText ? "border-[#B7D84B]" : "border-[#2E6B3F]"}`}
                       >
-                        <span className="block text-[10px] font-bold uppercase tracking-widest text-[#B7D84B]">
+                        <span className={`block text-[10px] font-bold uppercase tracking-widest ${isDarkMapaText ? "text-[#B7D84B]" : "text-[#2E6B3F]"}`}>
                           {projCategoryTitle}
                         </span>
                         <div className="mt-1 flex items-center justify-start gap-2.5">
-                          <h3 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-white group-hover:text-[#B7D84B] transition-colors leading-snug">
+                          <h3 className={`relative text-xl sm:text-2xl lg:text-[26px] font-extrabold transition-colors leading-snug ${isDarkMapaText ? "text-white group-hover:text-[#B7D84B]" : "text-[#142b1f] group-hover:text-[#2E6B3F]"}`}>
                             {proj.name}
+                            <span
+                              className={`absolute left-0 -bottom-0.5 h-[2px] w-0 group-hover:w-full transition-all duration-300 ${
+                                isDarkMapaText ? "bg-[#B7D84B]" : "bg-[#2E6B3F]"
+                              }`}
+                              aria-hidden
+                            />
                           </h3>
                           <svg
-                            className="w-7 h-7 text-white group-hover:text-[#B7D84B] group-hover:translate-x-1.5 transition-all shrink-0"
+                            className={`w-7 h-7 transition-all shrink-0 group-hover:translate-x-1.5 ${isDarkMapaText ? "text-white group-hover:text-[#B7D84B]" : "text-[#142b1f] group-hover:text-[#2E6B3F]"}`}
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -1080,26 +1244,26 @@ export default function Page() {
                       <div className="pt-2 pl-3.5 flex flex-wrap items-center justify-start gap-2.5 text-xs">
                         <button
                           onClick={() => {
-                            setAutoCycleMap(false);
-                            setSelectedCategory(null);
-                            setMapSelectedProjectId(null);
-                            setActiveProjectId("");
-                          }}
-                          className="border border-white/75 bg-black/20 hover:bg-white text-white hover:text-[#142b1f] px-3.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer"
-                        >
-                          Volver a categorías
-                        </button>
-                        <button
-                          onClick={() => {
-                            setAutoCycleMap(false);
                             setMapSelectedProjectId(null);
                             setSelectedThemeFilter("all");
                             setIsProyectosPaused(false);
                             setActiveProjectId("");
+                            setAutoCycleMap(true);
                           }}
-                          className="border border-white/75 bg-black/20 hover:bg-white text-white hover:text-[#142b1f] px-3.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer"
+                          className={`relative inline-flex items-center gap-1.5 font-bold transition-colors cursor-pointer group ${
+                            isDarkMapaText
+                              ? "text-white/85 hover:text-white"
+                              : "text-[#142b1f]/70 hover:text-[#142b1f]"
+                          }`}
                         >
-                          Ver proyectos
+                          <span className="group-hover:-translate-x-0.5 transition-transform">←</span>
+                          Volver a proyectos
+                          <span
+                            className={`absolute left-0 -bottom-0.5 h-[2px] w-0 group-hover:w-full transition-all duration-300 ${
+                              isDarkMapaText ? "bg-white" : "bg-[#142b1f]"
+                            }`}
+                            aria-hidden
+                          />
                         </button>
                       </div>
                     </div>
@@ -1107,10 +1271,10 @@ export default function Page() {
                 })()
               ) : (
                 /* 3. SI DIO CLIC EN UNA CATEGORÍA: SALEN DIRECTO SUS PROYECTOS (EN PROYECTOS: FONDO MARFIL, NUMERADOS, ROTANDO COMO EL TEXTO DE NOSOTROS) */
-                <div className="space-y-4 animate-fadeIn">
+                <div key={`list-${selectedCategory}`} className="space-y-4 animate-fadeIn">
                   {selectedCategory === "proyectos" && (
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <span className={`text-[11px] font-bold uppercase tracking-widest shrink-0 ${hasDarkPhotoBg ? "text-[#B7D84B]" : "text-[#2E6B3F]"}`}>
+                      <span className={`text-[11px] font-bold uppercase tracking-widest shrink-0 ${isDarkMapaText ? "text-[#B7D84B]" : "text-[#2E6B3F]"}`}>
                         Filtrar por categoría
                       </span>
 
@@ -1119,7 +1283,7 @@ export default function Page() {
                           type="button"
                           onClick={() => setThemeDropdownOpen((prev) => !prev)}
                           className={`inline-flex items-center gap-2.5 border-b py-1.5 text-sm font-bold transition-colors cursor-pointer ${
-                            hasDarkPhotoBg
+                            isDarkMapaText
                               ? "border-white/40 hover:border-[#B7D84B] text-white"
                               : "border-black/25 hover:border-[#2E6B3F] text-[#142b1f]"
                           }`}
@@ -1131,7 +1295,7 @@ export default function Page() {
                           </span>
                           <svg
                             className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                              hasDarkPhotoBg ? "text-[#B7D84B]" : "text-[#2E6B3F]"
+                              isDarkMapaText ? "text-[#B7D84B]" : "text-[#2E6B3F]"
                             } ${themeDropdownOpen ? "rotate-180" : ""}`}
                             viewBox="0 0 24 24"
                             fill="none"
@@ -1237,17 +1401,17 @@ export default function Page() {
                             }}
                             className={`transition-all duration-300 group cursor-pointer ${isMapActive ? "py-3" : "py-2"}`}
                           >
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center justify-start gap-1.5">
                               <div className={`min-w-0 pl-3 transition-all duration-300 ${
                                 isMapActive
-                                  ? hasDarkPhotoBg ? "border-l-[3px] border-[#B7D84B]" : "border-l-[3px] border-[#2E6B3F]"
-                                  : hasDarkPhotoBg ? "border-l-2 border-white/25 group-hover:border-[#B7D84B]" : "border-l-2 border-black/15 group-hover:border-[#2E6B3F]"
+                                  ? isDarkMapaText ? "border-l-[3px] border-[#B7D84B]" : "border-l-[3px] border-[#2E6B3F]"
+                                  : isDarkMapaText ? "border-l-2 border-white/25 group-hover:border-[#B7D84B]" : "border-l-2 border-black/15 group-hover:border-[#2E6B3F]"
                               }`}>
                                 {proj.themeCategory && (
                                   <span
                                     className={`block overflow-hidden text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${
                                       isMapActive
-                                        ? hasDarkPhotoBg
+                                        ? isDarkMapaText
                                           ? "max-h-6 opacity-100 mb-0.5 text-[#B7D84B]"
                                           : "max-h-6 opacity-100 mb-0.5 text-[#2E6B3F]"
                                         : "max-h-0 opacity-0"
@@ -1259,7 +1423,7 @@ export default function Page() {
                                 <div className="flex items-center gap-2.5">
                                   <span
                                     className={`text-xs font-extrabold tabular-nums shrink-0 transition-colors ${
-                                      hasDarkPhotoBg
+                                      isDarkMapaText
                                         ? "text-white"
                                         : isMapActive ? "text-[#2E6B3F]" : "text-[#2E6B3F]/80"
                                     }`}
@@ -1269,10 +1433,10 @@ export default function Page() {
                                   <span
                                     className={`font-bold transition-all duration-300 ${
                                       isMapActive
-                                        ? hasDarkPhotoBg
+                                        ? isDarkMapaText
                                           ? "text-lg sm:text-xl text-white"
                                           : "text-lg sm:text-xl text-[#142b1f]"
-                                        : hasDarkPhotoBg
+                                        : isDarkMapaText
                                           ? "text-base sm:text-lg text-white"
                                           : "text-base sm:text-lg text-[#142b1f]"
                                     }`}
@@ -1285,8 +1449,8 @@ export default function Page() {
                                 href={proj.ctaLink}
                                 onClick={(e) => e.stopPropagation()}
                                 aria-label={`Ir a ${proj.name}`}
-                                className={`inline-flex items-center gap-0.5 transition-colors shrink-0 ml-2 ${
-                                  hasDarkPhotoBg
+                                className={`inline-flex items-center transition-colors shrink-0 ${
+                                  isDarkMapaText
                                     ? "text-white"
                                     : "text-[#2E6B3F]"
                                 }`}
@@ -1321,45 +1485,59 @@ export default function Page() {
       {/* ============================================================== */}
       {/* 5. LOGOS DE ALIANZAS Y PATROCINADORES EN MOVIMIENTO CONTINUO */}
       {/* ============================================================== */}
-      <section className="py-16 px-6 sm:px-10 lg:px-12 max-w-[1400px] mx-auto border-b border-black/20">
-        <p className="text-xs uppercase font-bold tracking-wider text-neutral-400 mb-6 text-center">
-          Alianzas y Patrocinadores
-        </p>
-        <div className="relative w-full overflow-hidden">
-          <div className="animate-marquee flex items-center gap-12 sm:gap-16 text-lg sm:text-xl font-bold tracking-tight text-[#142b1f]/80">
-            <span className="hover:text-[#75B346] transition-colors cursor-default">Responsible Travel</span>
-            <span className="text-[#75B346]">•</span>
-            <span className="hover:text-[#75B346] transition-colors cursor-default">Sandberg Santana</span>
-            <span className="text-[#75B346]">•</span>
-            <span className="hover:text-[#75B346] transition-colors cursor-default">Sandberg Eco Consulting</span>
-            <span className="text-[#75B346]">•</span>
-            <span className="hover:text-[#75B346] transition-colors cursor-default">Responsible Travel</span>
-            <span className="text-[#75B346]">•</span>
-            <span className="hover:text-[#75B346] transition-colors cursor-default">Sandberg Santana</span>
-            <span className="text-[#75B346]">•</span>
-            <span className="hover:text-[#75B346] transition-colors cursor-default">Sandberg Eco Consulting</span>
+      <section className="w-full bg-[#142b1f] text-white py-[49px] sm:py-[65px] px-6 sm:px-10 lg:px-12">
+        <div className="max-w-[1400px] mx-auto">
+          <p className="text-xs uppercase font-bold tracking-wider text-[#B7D84B] mb-5 text-center">
+            Alianzas y Patrocinadores
+          </p>
+          <div className="flex items-center gap-5 md:gap-7 lg:gap-8">
+            <div className="flex w-[170px] shrink-0 flex-col items-center justify-center gap-1.5 sm:w-[190px]">
+              <p className="text-[9px] font-bold uppercase tracking-widest text-white/50 sm:text-[10px]">
+                Patrocinador principal
+              </p>
+              <div className="flex h-[156px] w-[156px] items-center justify-center sm:h-[172px] sm:w-[172px]">
+                <img
+                  src={mainSponsorLogo.src}
+                  alt={mainSponsorLogo.alt}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            </div>
+
+            <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#142b1f] to-transparent sm:w-12" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#142b1f] to-transparent sm:w-12" />
+              <div className="animate-marquee flex items-center [animation-duration:56s]">
+                {[0, 1].map((copy) => (
+                  <div
+                    key={copy}
+                    className="flex shrink-0 items-center gap-[72px] px-4 sm:gap-[80px] sm:px-5"
+                    aria-hidden={copy === 1}
+                  >
+                    {allianceLogos.map((logo) => (
+                      <div
+                        key={`${copy}-${logo.alt}`}
+                        className={`flex shrink-0 items-center justify-center ${logo.box}`}
+                      >
+                        <img
+                          src={logo.src}
+                          alt={copy === 0 ? logo.alt : ""}
+                          className={`object-contain opacity-95 transition-opacity hover:opacity-100 ${logo.img}`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ============================================================== */}
-      {/* 6. EXPERIENCIAS: GALERÍA CARRUSEL FULL-WIDTH CON ORIENTACIÓN RESPETADA */}
+      {/* 6. EXPERIENCIAS: GALERÍA ESTÁTICA CON TRANSICIÓN SUAVE */}
       {/* ============================================================== */}
-      <section id="galeria" className="pt-24 sm:pt-28 pb-10 sm:pb-12 w-full overflow-hidden">
-        {/* Título pegado al lado izquierdo de la galería */}
-        <div className="w-full px-6 sm:px-10 lg:px-12 mb-10">
-          <div className="w-full">
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#2E6B3F] mb-2">
-              <span className="w-2 h-2 rounded-full bg-[#2E6B3F]" />
-              Experiencias en Campo
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#142b1f]">
-              Galería de <span className="text-[#E3A72F]">vivencias y territorio</span>
-            </h2>
-          </div>
-        </div>
-
-        {/* CARRUSEL CON EL MOSAICO ORIGINAL (aislado en memo para evitar parpadeo, sin pausa en hover y arrastrable) */}
+      <section id="galeria" className="pt-0 pb-10 sm:pb-12 w-full overflow-hidden">
         <GalleryCarousel />
       </section>
 
@@ -1377,8 +1555,8 @@ export default function Page() {
           </h2>
         </div>
 
-        {/* Personas del equipo: Más largas y anchas ocupando más ancho de página */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 lg:gap-6">
+        {/* Personas del equipo: retratos circulares (~mitad del tamaño anterior) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
           {[
             {
               name: "Dra. Elena Santillán",
@@ -1407,30 +1585,25 @@ export default function Page() {
           ].map((member) => (
             <div
               key={member.name}
-              className="group relative aspect-[3/4.3] overflow-hidden bg-neutral-900 rounded-none shadow-md cursor-default"
+              className="group flex flex-col items-center text-center cursor-default"
             >
-              <img
-                src={getImageSrc(member.img)}
-                alt={member.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              {/* Degradado oscuro inferior para lectura nítida */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 group-hover:from-black/95 group-hover:via-black/50 transition-all duration-300" />
-
-              {/* Contenido abajo: Nombre y cargo sin cápsulas + descripción corta al pasar el ratón */}
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                <h4 className="font-extrabold text-lg leading-snug tracking-tight text-white">
-                  {member.name}
-                </h4>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#B7D84B] mt-0.5">
-                  {member.role}
-                </p>
-                <div className="max-h-0 opacity-0 group-hover:max-h-28 group-hover:opacity-100 overflow-hidden transition-all duration-300 ease-out">
-                  <p className="text-xs text-white/85 leading-relaxed pt-2.5 border-t border-white/20 mt-2.5">
-                    {member.bio}
-                  </p>
-                </div>
+              <div className="w-40 h-40 sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-full overflow-hidden bg-neutral-900 shadow-md mb-4">
+                <img
+                  src={getImageSrc(member.img)}
+                  alt={member.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
               </div>
+
+              <h4 className="font-extrabold text-lg leading-snug tracking-tight text-[#142b1f]">
+                {member.name}
+              </h4>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#2E6B3F] mt-0.5">
+                {member.role}
+              </p>
+              <p className="text-xs text-[#3b473f] leading-relaxed pt-2 mt-2 border-t border-[#142b1f]/15 max-w-[240px] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                {member.bio}
+              </p>
             </div>
           ))}
         </div>

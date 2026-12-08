@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import type { MapProject } from "@/components/EcuadorMap";
 
-const accionHero = "/imagenes/Acciones%20FAP/20231028_084735.webp";
 const accionVivero = "/imagenes/Acciones%20FAP/IMG_4037.webp";
 const accionViajeros = "/imagenes/Acciones%20FAP/_MG_0083.webp";
 const accionEmpresas = "/imagenes/Acciones%20FAP/IMG_6511.webp";
@@ -29,10 +28,6 @@ const EcuadorMap = dynamic(() => import("@/components/EcuadorMap"), {
   ),
 });
 
-const IsolatedProvincesRow = dynamic(
-  () => import("@/components/EcuadorMap").then((mod) => mod.IsolatedProvincesRow),
-  { ssr: false }
-);
 const ProvinceReliefGraphic = dynamic(
   () => import("@/components/EcuadorMap").then((mod) => mod.ProvinceReliefGraphic),
   { ssr: false }
@@ -61,6 +56,8 @@ const modalidades: {
   index: string;
   kicker: string;
   title: string;
+  fullLead: string;
+  fullAccent: string;
   line: string;
   accent: string;
 }[] = [
@@ -69,6 +66,8 @@ const modalidades: {
     index: "01",
     kicker: "Personas y regalos",
     title: "Adopción individual",
+    fullLead: "Adopción individual o ",
+    fullAccent: "regalo perdurable",
     line: "Un árbol con certificado, foto y coordenada.",
     accent: "#75B346",
   },
@@ -77,6 +76,8 @@ const modalidades: {
     index: "02",
     kicker: "Turismo sostenible",
     title: "Viajeros y offset",
+    fullLead: "Viajeros y ",
+    fullAccent: "turismo sostenible",
     line: "La huella del viaje se convierte en siembra.",
     accent: "#2E6B3F",
   },
@@ -85,10 +86,45 @@ const modalidades: {
     index: "03",
     kicker: "Empresas",
     title: "Programas corporativos",
+    fullLead: "Programas ",
+    fullAccent: "corporativos",
     line: "Lotes, jornadas y reportes de impacto.",
     accent: "#6B3E1F",
   },
 ];
+
+/** Título grande: aparición letra por letra (lead + acento mostaza). */
+function LetterRevealTitle({
+  lead,
+  accent,
+  animateKey,
+}: {
+  lead: string;
+  accent: string;
+  animateKey: string;
+}) {
+  const chars = [...lead, ...accent];
+  const accentStart = lead.length;
+  return (
+    <h2
+      key={animateKey}
+      className="text-center text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight text-[#142b1f] px-4"
+      aria-label={`${lead}${accent}`}
+    >
+      {chars.map((ch, i) => (
+        <span
+          key={`${animateKey}-${i}`}
+          className={`inline-block opacity-0 animate-fade-only ${
+            i >= accentStart ? "text-[#E3A72F]" : "text-[#142b1f]"
+          }`}
+          style={{ animationDelay: `${i * 28}ms`, animationFillMode: "forwards" }}
+        >
+          {ch === " " ? "\u00A0" : ch}
+        </span>
+      ))}
+    </h2>
+  );
+}
 
 const plantedZones: (MapProject & { detail: string; species: string; short: string })[] = [
   {
@@ -266,8 +302,26 @@ const guarantees = [
   },
 ];
 
-const fieldClass = "w-full px-4 py-3 bg-[#E6D3B8] text-[#142b1f] text-sm focus:outline-none";
+/** Orden: primero las 2 cifras, luego los 3 textos de garantía (sin numeración). */
+const HERO_RIGHT_SLIDES = [
+  {
+    kicker: "Fijación por hectárea",
+    title: "~4 a 8 ton CO₂/año",
+    text: "Bosque nuevo fija ~4 ton/año. Uno establecido llega a ~8.",
+  },
+  {
+    kicker: "Referencia de escala",
+    title: "2.500 árboles",
+    text: "Equivalen a 416.6 toneladas métricas compensadas.",
+  },
+  ...guarantees.map((g) => ({
+    kicker: g.kicker,
+    title: g.title,
+    text: g.text,
+  })),
+];
 
+const fieldClass = "w-full px-4 py-3 bg-white/70 border border-[#142b1f]/15 text-[#142b1f] text-sm focus:outline-none focus:border-[#142b1f]/40";
 function IconWrap({ children }: { children: ReactNode }) {
   return <span className="mt-0.5 shrink-0 text-[#2E6B3F]">{children}</span>;
 }
@@ -280,15 +334,6 @@ function SvgIcon({ children }: { children: ReactNode }) {
   );
 }
 
-function IconDrop() {
-  return <SvgIcon><path d="M12 3s6 7 6 11a6 6 0 1 1-12 0c0-4 6-11 6-11z" /></SvgIcon>;
-}
-function IconCalendar() {
-  return <SvgIcon><rect x="4" y="5" width="16" height="15" /><path d="M8 3v4M16 3v4M4 10h16" /></SvgIcon>;
-}
-function IconPeople() {
-  return <SvgIcon><path d="M9 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM16 11a2.5 2.5 0 1 0-2.5-2.5A2.5 2.5 0 0 0 16 11zM3.5 19a5.5 5.5 0 0 1 11 0M14 19a4.5 4.5 0 0 1 6.5-4" /></SvgIcon>;
-}
 function IconPin() {
   return <SvgIcon><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.2" /></SvgIcon>;
 }
@@ -325,14 +370,16 @@ function IconScale() {
 
 function Fact({ icon, label, text, extra }: { icon: ReactNode; label: string; text: string; extra?: ReactNode }) {
   return (
-    <div className="flex gap-3">
+    <li className="flex gap-3 border-b border-[#142b1f]/12 py-3.5 last:border-b-0">
       <IconWrap>{icon}</IconWrap>
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#75B346]">{label}</p>
-        <p className="mt-1 text-sm font-semibold text-[#6B3E1F] leading-snug">{text}</p>
-        {extra}
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2E6B3F]">{label}</p>
+          {extra}
+        </div>
+        <p className="mt-1 text-[15px] font-medium leading-snug text-[#142b1f] sm:text-base">{text}</p>
       </div>
-    </div>
+    </li>
   );
 }
 
@@ -347,17 +394,29 @@ function IconForm() {
 
 function ThemeSwap({ open, label, onOpen, copy, form }: { open: boolean; label: string; onOpen: () => void; copy: ReactNode; form: ReactNode }) {
   return (
-    <div className="grid">
-      <div className={`col-start-1 row-start-1 transition-all duration-[900ms] ease-in-out ${open ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"}`}>
-        {copy}
-        <div className="mt-8 text-center">
-          <button type="button" onClick={onOpen} className="inline-flex cursor-pointer items-center gap-2 bg-[#6B3E1F] px-6 py-3 text-sm font-extrabold uppercase tracking-widest text-white">
+    <div className="grid h-full min-h-0">
+      <div
+        className={`col-start-1 row-start-1 flex h-full min-h-0 flex-col transition-all duration-[900ms] ease-in-out ${
+          open ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"
+        }`}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">{copy}</div>
+        <div className="mt-auto shrink-0 pt-6">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="inline-flex cursor-pointer items-center gap-2 bg-[#142b1f] px-6 py-3 text-sm font-extrabold uppercase tracking-widest text-white transition-colors hover:bg-[#1e3d2d]"
+          >
             <IconForm />
             {label}
           </button>
         </div>
       </div>
-      <div className={`col-start-1 row-start-1 transition-all duration-[900ms] ease-in-out ${open ? "opacity-100" : "pointer-events-none -translate-y-3 opacity-0"}`}>
+      <div
+        className={`col-start-1 row-start-1 transition-all duration-[900ms] ease-in-out ${
+          open ? "opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
+        }`}
+      >
         {form}
       </div>
     </div>
@@ -366,7 +425,7 @@ function ThemeSwap({ open, label, onOpen, copy, form }: { open: boolean; label: 
 
 function MapLink({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="mt-2 text-xs font-bold uppercase tracking-wider text-[#2E6B3F] cursor-pointer">
+    <button type="button" onClick={onClick} className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B3F] cursor-pointer hover:underline">
       Ver en el mapa
     </button>
   );
@@ -374,11 +433,13 @@ function MapLink({ onClick }: { onClick: () => void }) {
 
 function Photo({ src, alt, className = "", blurred = false }: { src: string | { src: string }; alt: string; className?: string; blurred?: boolean }) {
   return (
-    <div className={`relative aspect-[4/3] lg:aspect-auto lg:h-full w-full overflow-hidden ${className}`}>
+    <div
+      className={`relative aspect-[4/3] w-full overflow-hidden lg:aspect-auto lg:h-full lg:min-h-[calc(64vh+40px)] lg:max-h-[calc(64vh+40px)] ${className}`}
+    >
       <img
         src={getImageSrc(src)}
         alt={alt}
-        className={`absolute inset-0 h-full w-full object-cover transition-[filter] duration-[900ms] ease-in-out ${blurred ? "blur-md" : ""}`}
+        className={`absolute inset-0 h-full w-full object-cover object-center transition-[filter] duration-[900ms] ease-in-out ${blurred ? "blur-md" : ""}`}
       />
     </div>
   );
@@ -391,28 +452,26 @@ function AdopcionBlock({ onMap }: { onMap: (zoneId: string) => void }) {
   const co2 = (Math.max(1, qty) * 0.16664).toFixed(2);
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-0 min-h-[inherit]">
+    <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2 lg:gap-0 lg:min-h-[calc(64vh+40px)]">
       <Photo src={accionVivero} alt="Plántula en vivero" blurred={formOpen} />
-      <div className="px-6 sm:px-10 lg:px-12 py-8 flex flex-col justify-center">
+      <div className="flex h-full min-h-0 flex-col px-6 py-8 sm:px-10 lg:px-14 lg:py-10">
         <ThemeSwap
           open={formOpen}
           label="Adoptar un árbol"
           onOpen={() => setFormOpen(true)}
           copy={
             <>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#75B346]">Personas naturales y regalos vivos</p>
-        <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#6B3E1F]">Adopción individual o regalo perdurable</h3>
-        <p className="mt-3 text-sm sm:text-base text-[#6B3E1F]/85 leading-relaxed">
+        <p className="max-w-lg text-base leading-relaxed text-[#3b473f] sm:text-lg">
           Para quien restaura el país de forma directa o entrega un regalo con vida y trazabilidad real.
         </p>
-        <div className="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-5">
+        <ul className="mt-5 border-t border-[#142b1f]/12">
           <Fact icon={<IconPin />} label="Territorios" text="Loja y Galápagos" extra={<MapLink onClick={() => onMap("loja-fincas")} />} />
           <Fact icon={<IconCoin />} label="Costo" text="$20 USD por árbol: semilla, vivero, traslado, siembra y cuidado." />
           <Fact icon={<IconBadge />} label="Certificado" text="Virtual, personalizado y con el nombre de quien adopta." />
           <Fact icon={<IconCamera />} label="Fotografía" text="Una foto de la especie que quedó sembrada." />
           <Fact icon={<IconPin />} label="En el mapa" text="La coordenada aparece en la web en hasta un mes." />
           <Fact icon={<IconHand />} label="Visita" text="También puedes ir a ver el árbol en territorio." />
-        </div>
+        </ul>
             </>
           }
           form={
@@ -435,7 +494,7 @@ function AdopcionBlock({ onMap }: { onMap: (zoneId: string) => void }) {
             >
               <input required name="nombre" type="text" placeholder="Nombre de quien adopta" className={fieldClass} />
               <input required name="correo" type="email" placeholder="Correo" className={fieldClass} />
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#6B3E1F]">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#75B346]">
                 Cantidad de árboles
                 <input
                   required
@@ -447,9 +506,9 @@ function AdopcionBlock({ onMap }: { onMap: (zoneId: string) => void }) {
                   className={`${fieldClass} mt-1`}
                 />
               </label>
-              <p className="text-sm text-[#6B3E1F]">Aporte <strong className="text-[#142b1f]">${qty * 20} USD</strong> · ~{co2} ton CO₂</p>
+              <p className="text-sm text-[#6B3E1F]">Aporte <strong className="text-[#542f18]">${qty * 20} USD</strong> · ~{co2} ton CO₂</p>
               <textarea name="nota" rows={3} placeholder="Dedicatoria o mensaje" className={fieldClass} />
-              <button type="submit" className="inline-flex items-center gap-2 py-3 px-5 bg-[#6B3E1F] text-white font-extrabold text-sm uppercase tracking-wider cursor-pointer">
+              <button type="submit" className="inline-flex items-center gap-2 py-3 px-5 bg-[#142b1f] hover:bg-[#1e3d2d] transition-colors text-white font-extrabold text-sm uppercase tracking-wider cursor-pointer">
                 Enviar adopción
                 <ArrowUpRight className="w-4 h-4" />
               </button>
@@ -470,37 +529,35 @@ function ViajerosBlock({ onMap }: { onMap: (zoneId: string) => void }) {
   const [sent, setSent] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   return (
-    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-0 min-h-[inherit]">
-      <div className="px-6 sm:px-10 lg:px-12 py-8 order-2 lg:order-1 flex flex-col justify-center">
+    <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2 lg:gap-0 lg:min-h-[calc(64vh+40px)]">
+      <div className="order-2 flex h-full min-h-0 flex-col px-6 py-7 sm:px-10 lg:order-1 lg:px-12 lg:py-9">
         <ThemeSwap
           open={formOpen}
           label="Compensar el viaje"
           onOpen={() => setFormOpen(true)}
           copy={
             <>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#75B346]">Carbon offset turístico</p>
-        <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#6B3E1F]">Viajeros y turismo sostenible</h3>
-        <p className="mt-3 text-sm sm:text-base text-[#6B3E1F]/85 leading-relaxed">
+        <p className="max-w-md text-sm leading-relaxed text-[#3b473f] sm:text-base">
           Para viajeros y operadoras que convierten la huella del trayecto en restauración activa.
         </p>
-        <div className="mt-6 space-y-5">
+        <div className="mt-5 space-y-5">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-[#75B346]">Zona 1 · Loja</p>
-            <div className="mt-3 grid gap-4">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#75B346]">Zona 1 · Loja</p>
+            <ul className="mt-1 border-t border-[#142b1f]/12">
               <Fact icon={<IconTree />} label="Bosques" text="Recuperación de bosques afectados por tala e incendios. Meta ~1.400 ha." />
               <Fact icon={<IconSchool />} label="Vivero escolar" text="Vivero e invernadero con la U.E. Lic. Miguel Antoliano Salinas Jaramillo, más talleres." extra={<MapLink onClick={() => onMap("loja-fincas")} />} />
-            </div>
+            </ul>
           </div>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-[#75B346]">Zona 2 · Santa Cruz</p>
-            <div className="mt-3 grid gap-4">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#75B346]">Zona 2 · Santa Cruz</p>
+            <ul className="mt-1 border-t border-[#142b1f]/12">
               <Fact icon={<IconLeaf />} label="Scalesia" text="Control de especies invasoras con siembra de Scalesia." />
               <Fact icon={<IconHand />} label="Vivencia" text="El viajero siembra personalmente su árbol." extra={<MapLink onClick={() => onMap("galapagos")} />} />
-            </div>
+            </ul>
           </div>
-        </div>
-        <div className="mt-8 border-t border-[#6B3E1F]/25 pt-5">
-          <Fact icon={<IconBadge />} label="Respaldo externo" text="Caso de éxito con Responsible Travel y financiamiento de Kimkim. No pertenece a una zona de siembra." />
+          <ul className="border-t border-[#142b1f]/12">
+            <Fact icon={<IconBadge />} label="Respaldo externo" text="Caso de éxito con Responsible Travel y financiamiento de Kimkim. No pertenece a una zona de siembra." />
+          </ul>
         </div>
             </>
           }
@@ -530,7 +587,7 @@ function ViajerosBlock({ onMap }: { onMap: (zoneId: string) => void }) {
                 <option value="Santa Cruz">Santa Cruz, Galápagos</option>
               </select>
               <textarea name="nota" rows={3} placeholder="Fechas, grupo o ruta" className={fieldClass} />
-              <button type="submit" className="inline-flex items-center gap-2 py-3 px-5 bg-[#6B3E1F] text-white font-extrabold text-sm uppercase tracking-wider cursor-pointer">
+              <button type="submit" className="inline-flex items-center gap-2 py-3 px-5 bg-[#142b1f] hover:bg-[#1e3d2d] transition-colors text-white font-extrabold text-sm uppercase tracking-wider cursor-pointer">
                 Enviar
                 <ArrowUpRight className="w-4 h-4" />
               </button>
@@ -552,25 +609,23 @@ function EmpresasBlock({ onMap }: { onMap: (zoneId: string) => void }) {
   const [sent, setSent] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   return (
-    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-0 min-h-[inherit]">
+    <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2 lg:gap-0 lg:min-h-[calc(64vh+40px)]">
       <Photo src={accionEmpresas} alt="Jornada corporativa en territorio" blurred={formOpen} />
-      <div className="px-6 sm:px-10 lg:px-12 py-8 flex flex-col justify-center">
+      <div className="flex h-full min-h-0 flex-col px-6 py-7 sm:px-10 lg:px-12 lg:py-9">
         <ThemeSwap
           open={formOpen}
           label="Cotizar el programa"
           onOpen={() => setFormOpen(true)}
           copy={
             <>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#75B346]">Empresas locales e internacionales</p>
-        <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#6B3E1F]">Programas corporativos</h3>
-        <p className="mt-3 text-sm sm:text-base text-[#6B3E1F]/85 leading-relaxed">
+        <p className="max-w-md text-sm leading-relaxed text-[#3b473f] sm:text-base">
           Para organizaciones que compensan su huella, involucran a sus equipos y necesitan metas verificables.
         </p>
-        <div className="mt-6 grid gap-5">
+        <ul className="mt-5 border-t border-[#142b1f]/12">
           <Fact icon={<IconBuilding />} label="Sedes permanentes" text="Loja y Galápagos: aportes a distancia o patrocinio de lotes." extra={<MapLink onClick={() => onMap("galapagos")} />} />
           <Fact icon={<IconPin />} label="Cobertura nacional" text="Pichincha y otros sectores para jornadas presenciales de siembra." extra={<MapLink onClick={() => onMap("pichincha-zonas")} />} />
           <Fact icon={<IconChart />} label="Beneficios" text="Paquetes por colaborador, reportes de impacto y team building." />
-        </div>
+        </ul>
             </>
           }
           form={
@@ -596,7 +651,7 @@ function EmpresasBlock({ onMap }: { onMap: (zoneId: string) => void }) {
                 <option value="Paquetes de árboles por colaborador">Paquetes de árboles por colaborador</option>
               </select>
               <textarea required name="nota" rows={3} placeholder="Meta, equipo o plazo" className={fieldClass} />
-              <button type="submit" className="py-3 px-5 bg-[#6B3E1F] text-white font-extrabold text-sm uppercase tracking-wider cursor-pointer">
+              <button type="submit" className="py-3 px-5 bg-[#142b1f] hover:bg-[#1e3d2d] transition-colors text-white font-extrabold text-sm uppercase tracking-wider cursor-pointer">
                 Enviar
               </button>
             </form>
@@ -612,21 +667,125 @@ function EmpresasBlock({ onMap }: { onMap: (zoneId: string) => void }) {
   );
 }
 
-function guaranteeIcon(index: string) {
-  if (index === "01") return <IconDrop />;
-  if (index === "02") return <IconCalendar />;
-  return <IconPeople />;
+type CycleProvince = {
+  id: string;
+  title: string;
+  province: string;
+  subtitle: string;
+  treesLabel: string;
+  speciesLabel: string;
+  detail: string;
+  pins: MapPin[];
+};
+
+/**
+ * Ciclo continuo: provincia crece → se ilumina un pin (va cambiando) →
+ * foto de Acciones de ESA provincia (nunca se mezcla con otra) → siguiente provincia.
+ * Hover también agranda.
+ */
+function ProvincesCycleShowcase({
+  items,
+  onSelect,
+}: {
+  items: CycleProvince[];
+  onSelect: (id: string) => void;
+}) {
+  const [cycleIndex, setCycleIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
+  const active = items[cycleIndex] ?? items[0];
+  const gallery = zoneGallery[active.id] ?? [];
+  // Pasos = fotos de la provincia (siempre hay imagen desde el paso 0)
+  const stepMax = Math.max(1, gallery.length);
+
+  const jumpToProvince = (idx: number) => {
+    setCycleIndex(idx);
+    setStepIndex(0);
+  };
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStepIndex((s) => {
+        if (s + 1 >= stepMax) {
+          setCycleIndex((c) => (c + 1) % items.length);
+          return 0;
+        }
+        return s + 1;
+      });
+    }, 1600);
+    return () => clearInterval(timer);
+  }, [cycleIndex, stepMax, items.length]);
+
+  const activeShot = gallery[stepIndex % Math.max(1, gallery.length)];
+
+  return (
+    <div className="relative py-2">
+      <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 md:gap-4 lg:gap-6">
+        {items.map((item, idx) => {
+          const open = idx === cycleIndex;
+          return (
+            <div
+              key={item.id}
+              onMouseEnter={() => {
+                if (idx !== cycleIndex) jumpToProvince(idx);
+              }}
+              className={`group flex min-h-[440px] w-full cursor-pointer flex-col items-center justify-center px-2 py-6 text-center transition-all duration-700 ease-out sm:min-h-[480px] sm:px-3 sm:py-8 ${
+                open ? "z-10 opacity-100" : "opacity-70"
+              } hover:opacity-100`}
+            >
+              <div
+                className={`relative z-0 w-full max-w-[480px] transition-transform duration-700 ease-out ${
+                  open ? "scale-[1.03]" : "scale-100"
+                }`}
+              >
+                <ProvinceReliefGraphic
+                  item={item}
+                  isActive={open}
+                  large
+                  highlightPinIndex={open ? stepIndex : null}
+                  pinImageSrc={open && activeShot ? getImageSrc(activeShot.img) : null}
+                  pinImageAlt={open && activeShot ? activeShot.alt : ""}
+                  onSelect={() => onSelect(item.id)}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onSelect(item.id)}
+                className="relative z-20 mt-4 cursor-pointer"
+              >
+                <p className={`text-xl font-extrabold transition-colors ${open ? "text-[#142b1f]" : "text-[#6B3E1F]"}`}>
+                  {item.title}
+                </p>
+                <p
+                  className={`mt-0.5 max-w-xs text-xs text-[#6B3E1F]/85 transition-all duration-500 ${
+                    open
+                      ? "max-h-16 opacity-100"
+                      : "max-h-0 overflow-hidden opacity-0 md:group-hover:max-h-16 md:group-hover:opacity-100"
+                  }`}
+                >
+                  {item.subtitle}
+                </p>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export default function RaicesProductivasPage() {
   const [activeZoneId, setActiveZoneId] = useState<string | null>(null);
   const [statIndex, setStatIndex] = useState(0);
-  const [openGuarantee, setOpenGuarantee] = useState<string | null>(null);
   const [focusIndex, setFocusIndex] = useState(0);
   const [hoveredHito, setHoveredHito] = useState<string | null>(null);
   const [timelinePaused, setTimelinePaused] = useState(false);
   const [dragDeltaX, setDragDeltaX] = useState(0);
   const [isDraggingTimeline, setIsDraggingTimeline] = useState(false);
+  const [activeModalidad, setActiveModalidad] = useState<ModalidadId>("b2c");
+  const [modalidadCurtain, setModalidadCurtain] = useState(false);
+  const [titleAnimKey, setTitleAnimKey] = useState(0);
+  const modalidadCurtainTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragStartXRef = useRef<number | null>(null);
   const dragMovedRef = useRef(false);
   const timelineBoxRef = useRef<HTMLDivElement | null>(null);
@@ -669,7 +828,10 @@ export default function RaicesProductivasPage() {
   const selectedZoneItem = isolatedProvinceItems.find((item) => item.id === activeZoneId) ?? null;
 
   useEffect(() => {
-    const timer = setInterval(() => setStatIndex((current) => (current + 1) % 2), 3800);
+    const timer = setInterval(
+      () => setStatIndex((current) => (current + 1) % HERO_RIGHT_SLIDES.length),
+      3200
+    );
     return () => clearInterval(timer);
   }, []);
 
@@ -680,6 +842,25 @@ export default function RaicesProductivasPage() {
     }, 4200);
     return () => clearInterval(timer);
   }, [timelinePaused]);
+
+  useEffect(() => {
+    return () => {
+      if (modalidadCurtainTimerRef.current) clearTimeout(modalidadCurtainTimerRef.current);
+    };
+  }, []);
+
+  const switchModalidad = (id: ModalidadId) => {
+    if (id === activeModalidad) return;
+    if (modalidadCurtainTimerRef.current) clearTimeout(modalidadCurtainTimerRef.current);
+    setModalidadCurtain(true);
+    modalidadCurtainTimerRef.current = setTimeout(() => {
+      setActiveModalidad(id);
+      setTitleAnimKey((k) => k + 1);
+      modalidadCurtainTimerRef.current = setTimeout(() => setModalidadCurtain(false), 40);
+    }, 420);
+  };
+
+  const activeModalidadMeta = modalidades.find((m) => m.id === activeModalidad) ?? modalidades[0];
 
   const openPlace = (zoneId: string) => {
     setActiveZoneId(zoneId);
@@ -700,11 +881,17 @@ export default function RaicesProductivasPage() {
       <SiteHeader />
 
       <section id="respaldo" className="relative min-h-[92vh] flex items-end overflow-hidden bg-[#142b1f] text-white">
-        <img
-          src={accionHero}
-          alt="Bosque en restauración"
-          className="absolute inset-0 h-full w-full object-cover animate-kenburns"
-        />
+        <video
+          key="planta-creciendo-mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="absolute inset-0 h-full w-full object-cover"
+        >
+          <source src="/videos/planta%20creciendo.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 bg-gradient-to-r from-[#142b1f]/45 via-[#142b1f]/15 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#142b1f]/45 via-transparent to-transparent" />
         <div className="relative z-10 min-h-[92vh] w-full pt-36">
@@ -724,137 +911,34 @@ export default function RaicesProductivasPage() {
               </span>
             </h1>
           </div>
-          <div className="absolute bottom-6 right-3 w-72 text-right sm:right-4 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
-            {statIndex === 0 ? (
-              <div key="fijacion" className="animate-fade-only">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#E6D3B8]">Fijación por hectárea</span>
-                <p className="text-3xl font-extrabold leading-tight">~4 a 8 ton CO₂/año</p>
-                <p className="text-sm text-white/80">Bosque nuevo fija ~4 ton/año. Uno establecido llega a ~8.</p>
-              </div>
-            ) : (
-              <div key="escala" className="animate-fade-only">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#E6D3B8]">Referencia de escala</span>
-                <p className="text-3xl sm:text-4xl font-extrabold">2.500 árboles</p>
-                <p className="text-sm text-white/80">Equivalen a <strong>416.6 toneladas métricas</strong> compensadas.</p>
-              </div>
-            )}
+          <div className="absolute bottom-6 right-3 w-[min(100%,20rem)] text-right sm:right-4 sm:w-80 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
+            {(() => {
+              const slide = HERO_RIGHT_SLIDES[statIndex % HERO_RIGHT_SLIDES.length];
+              return (
+                <div key={statIndex} className="animate-fade-only">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#B7D84B]">
+                    {slide.kicker}
+                  </span>
+                  <p className="text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
+                    {slide.title}
+                  </p>
+                  <p className="mt-1 text-sm text-white/80">{slide.text}</p>
+                </div>
+              );
+            })()}
           </div>
-        </div>
-      </section>
-
-      <section className="px-6 pb-6 pt-12 sm:px-10 lg:px-14 lg:pb-8 lg:pt-14">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#75B346]">
-              <span className="w-2 h-2 bg-[#75B346]" />
-              Garantía en territorio
-            </div>
-            <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#6B3E1F] sm:text-4xl">
-              La planta crece con ciencia, cuidado y comunidad.
-            </h2>
-            <div className="mt-10 flex justify-center">
-              {guarantees.slice(0, 1).map((item) => {
-                const open = openGuarantee === item.index;
-                return (
-                  <article
-                    key={item.index}
-                    onMouseEnter={() => setOpenGuarantee(item.index)}
-                    onMouseLeave={() => setOpenGuarantee(null)}
-                    onClick={() => setOpenGuarantee(open ? null : item.index)}
-                    className="w-full max-w-xs cursor-pointer py-2 text-center"
-                  >
-                    <span className="mx-auto flex justify-center text-[#2E6B3F]">{guaranteeIcon(item.index)}</span>
-                    <span className="mt-2 block text-[11px] font-bold uppercase tracking-widest text-[#75B346]">{item.index} · {item.kicker}</span>
-                    <h3 className={`mt-0.5 text-lg font-extrabold ${open ? "text-[#6B3E1F]" : "text-[#142b1f]"}`}>{item.title}</h3>
-                    <span className={`mx-auto mt-2 block h-px bg-[#6B3E1F] transition-all duration-300 ${open ? "w-full" : "w-0"}`} />
-                    <div className={`overflow-hidden transition-all duration-300 ${open ? "mt-2 max-h-32 opacity-100" : "max-h-0 opacity-0"}`}>
-                      <p className="text-sm leading-relaxed text-[#6B3E1F]/85">{item.text}</p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
-              {guarantees.slice(1).map((item) => {
-                const open = openGuarantee === item.index;
-                return (
-                  <article
-                    key={item.index}
-                    onMouseEnter={() => setOpenGuarantee(item.index)}
-                    onMouseLeave={() => setOpenGuarantee(null)}
-                    onClick={() => setOpenGuarantee(open ? null : item.index)}
-                    className="cursor-pointer py-2 text-center"
-                  >
-                    <span className="mx-auto flex justify-center text-[#2E6B3F]">{guaranteeIcon(item.index)}</span>
-                    <span className="mt-2 block text-[11px] font-bold uppercase tracking-widest text-[#75B346]">{item.index} · {item.kicker}</span>
-                    <h3 className={`mt-0.5 text-lg font-extrabold ${open ? "text-[#6B3E1F]" : "text-[#142b1f]"}`}>{item.title}</h3>
-                    <span className={`mx-auto mt-2 block h-px bg-[#6B3E1F] transition-all duration-300 ${open ? "w-full" : "w-0"}`} />
-                    <div className={`overflow-hidden transition-all duration-300 ${open ? "mt-2 max-h-32 opacity-100" : "max-h-0 opacity-0"}`}>
-                      <p className="text-sm leading-relaxed text-[#6B3E1F]/85">{item.text}</p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-          <div className="relative flex min-h-[34rem] items-center justify-center overflow-hidden rounded-lg lg:min-h-[40rem]">
-            <video
-              key="planta-creciendo-mp4"
-              src="/videos/planta%20creciendo.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="h-full min-h-[34rem] w-full object-cover lg:min-h-[40rem]"
-            />
-          </div>
-        </div>
-      </section>
-      <section id="modalidades" className="relative z-20 pt-4 pb-12">
-        <div className="px-6 text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#6B3E1F]">
-            <span className="w-2 h-2 bg-[#6B3E1F]" />
-            Tres caminos
-          </div>
-        </div>
-
-        <div className="mt-10 w-full space-y-10 pb-8">
-          {modalidades.map((item, idx) => (
-            <div
-              key={item.id}
-              className={`sticky w-full rounded-none border-2 border-[#6B3E1F]/45 bg-[#F7F2E6] shadow-[0_18px_40px_rgba(20,43,31,0.08)] flex items-stretch ${
-                idx < 2
-                  ? "top-20 min-h-[calc(100vh-5rem)]"
-                  : "top-20 min-h-[76vh]"
-              } ${idx === 0 ? "z-10" : idx === 1 ? "z-20" : "z-30"}`}
-            >
-              <div className="w-full min-h-[inherit]">
-                {item.id === "b2c" && <AdopcionBlock onMap={openPlace} />}
-                {item.id === "viajeros" && <ViajerosBlock onMap={openPlace} />}
-                {item.id === "b2b" && <EmpresasBlock onMap={openPlace} />}
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 
       <section
-        id="transparencia"
-        className="relative z-0 pt-20 pb-8"
+        id="zonas-siembra"
+        className="relative z-0 pt-0 pb-5 sm:pb-8"
       >
-        <div className="bg-[#F7F2E6] px-4 py-4 sm:px-8 lg:px-12">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#75B346]">
-                <span className="w-2 h-2 rounded-full bg-[#75B346]" />
-                Zonas de siembra
-              </div>
-              <h2 className="mt-1 text-2xl font-extrabold leading-tight text-[#6B3E1F] sm:text-3xl">
-                {selectedZoneItem
-                  ? `${selectedZoneItem.title}: presencia y árboles sembrados.`
-                  : "Loja, Pichincha y Galápagos en relieve · toca una región."}
-              </h2>
-            </div>
+        <div className="overflow-visible bg-[#F7F2E6] px-4 pt-12 pb-4 sm:px-8 sm:pt-16 lg:px-12">
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4 sm:mb-12">
+            <h2 className="text-3xl font-extrabold leading-tight text-[#142b1f] sm:text-4xl lg:text-5xl">
+              Zonas de <span className="text-[#75B346]">siembra</span>
+            </h2>
             {selectedZoneItem && (
               <button
                 type="button"
@@ -867,9 +951,8 @@ export default function RaicesProductivasPage() {
           </div>
 
           {!selectedZoneItem ? (
-            <IsolatedProvincesRow
+            <ProvincesCycleShowcase
               items={isolatedProvinceItems}
-              activeId=""
               onSelect={(id) => setActiveZoneId(id)}
             />
           ) : selectedZoneItem.id === "loja-fincas" ? (
@@ -934,19 +1017,69 @@ export default function RaicesProductivasPage() {
               </button>
             </div>
           )}
+        </div>
+      </section>
 
+      <section id="modalidades" className="relative z-20 pt-2 pb-0 overflow-hidden">
+        {/* Título grande + pestañas mínimas pegadas debajo */}
+        <div className="relative z-20 px-4 mb-5">
+          <div className="min-h-[3.75rem] sm:min-h-[4.5rem] flex items-end justify-center pb-1">
+            <LetterRevealTitle
+              lead={activeModalidadMeta.fullLead}
+              accent={activeModalidadMeta.fullAccent}
+              animateKey={`${activeModalidad}-${titleAnimKey}`}
+            />
+          </div>
+          <div className="mt-1.5 flex justify-center">
+            <div className="inline-flex flex-wrap justify-center items-center gap-4 sm:gap-6 border-b border-[#142b1f]/15">
+              {modalidades.map((item) => {
+                const isActive = activeModalidad === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => switchModalidad(item.id)}
+                    className={`pb-1.5 text-[11px] sm:text-xs font-semibold tracking-wide transition-colors border-b -mb-px cursor-pointer ${
+                      isActive
+                        ? "border-[#142b1f] text-[#142b1f]"
+                        : "border-transparent text-[#142b1f]/45 hover:text-[#142b1f]/75"
+                    }`}
+                  >
+                    {item.title}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Contenido con cortina que tapa el cambio */}
+        <div className="relative z-10 w-full bg-[#F7F2E6] overflow-hidden">
           <div
-            className="mt-14"
+            className={`pointer-events-none absolute inset-0 z-40 bg-[#F7F2E6] transition-transform duration-500 ease-out ${
+              modalidadCurtain ? "translate-x-0" : "translate-x-full"
+            }`}
+          />
+          {activeModalidad === "b2c" && <AdopcionBlock onMap={openPlace} />}
+          {activeModalidad === "viajeros" && <ViajerosBlock onMap={openPlace} />}
+          {activeModalidad === "b2b" && <EmpresasBlock onMap={openPlace} />}
+        </div>
+      </section>
+
+      <section
+        id="bitacora"
+        className="relative z-0 pb-12 sm:pb-16"
+      >
+        <div className="overflow-visible bg-[#F7F2E6] px-4 pt-[70px] pb-6 sm:px-8 sm:pt-[78px] lg:px-12">
+          <div
+            className="mt-0"
             onMouseEnter={() => setTimelinePaused(true)}
             onMouseLeave={() => setTimelinePaused(false)}
           >
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h3 className="text-2xl font-extrabold text-[#6B3E1F]">Bitácora de avances</h3>
-                <p className="mt-1 text-xs font-bold uppercase tracking-widest text-[#75B346]">
-                  Línea de tiempo rotativa · pasa el ratón, toca o arrastra
-                </p>
-              </div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
+              <h3 className="text-3xl font-extrabold leading-tight text-[#142b1f] sm:text-4xl lg:text-5xl">
+                Bitácora de <span className="text-[#75B346]">avances</span>
+              </h3>
               <div className="flex items-center gap-2">
                 {timelineMilestones.map((m, idx) => (
                   <button
@@ -963,8 +1096,7 @@ export default function RaicesProductivasPage() {
             </div>
 
             <div
-              ref={timelineBoxRef}
-              className="relative mt-8 overflow-hidden select-none cursor-grab active:cursor-grabbing touch-pan-y"
+              className="relative mt-8 select-none cursor-grab active:cursor-grabbing touch-pan-y"
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
                 dragStartXRef.current = e.clientX;
@@ -1000,22 +1132,28 @@ export default function RaicesProductivasPage() {
                 setDragDeltaX(0);
               }}
             >
-              {/* Línea horizontal acotada entre el primer y tercer punto visible (sin tocar los bordes) */}
-              <div className="pointer-events-none absolute top-1/2 left-[16.6667%] right-[16.6667%] h-px -translate-y-1/2 bg-[#6B3E1F]/25">
+              {/* Línea a todo el ancho de pantalla; los hitos no se mueven */}
+              <div className="pointer-events-none absolute top-1/2 left-[calc(50%-50vw)] z-0 h-px w-screen -translate-y-1/2 bg-[#6B3E1F]/25">
                 <div
                   className={`h-[3px] -translate-y-[1px] bg-[#75B346] ${isDraggingTimeline ? "transition-none" : "transition-all duration-700"}`}
                   style={{
                     width: `${(() => {
-                      const base = Math.min(2, Math.max(0, focusIndex - windowStart)) / 2;
-                      const stepPx = (timelineBoxRef.current?.offsetWidth || 900) / 3;
+                      const box = timelineBoxRef.current;
+                      const boxW = box?.offsetWidth || 900;
+                      const boxLeft = box?.getBoundingClientRect().left ?? 0;
+                      const vw = typeof window !== "undefined" ? window.innerWidth : boxW;
+                      const local = Math.min(2, Math.max(0, focusIndex - windowStart));
+                      const stepPx = boxW / 3;
                       const dragSteps = isDraggingTimeline ? -dragDeltaX / stepPx : 0;
-                      const live = Math.min(1, Math.max(0, base + dragSteps * 0.5));
-                      return live * 100;
+                      const liveLocal = Math.min(2, Math.max(0, local + dragSteps));
+                      const toDot = boxLeft + ((liveLocal + 0.5) / 3) * boxW;
+                      return Math.min(100, Math.max(0, (toDot / vw) * 100));
                     })()}%`,
                   }}
                 />
               </div>
 
+              <div ref={timelineBoxRef} className="relative z-[1] overflow-hidden">
               <div
                 className={`relative flex ${isDraggingTimeline ? "transition-none" : "transition-transform duration-700 ease-out"}`}
                 style={{
@@ -1091,6 +1229,7 @@ export default function RaicesProductivasPage() {
                     </article>
                   );
                 })}
+              </div>
               </div>
             </div>
           </div>
