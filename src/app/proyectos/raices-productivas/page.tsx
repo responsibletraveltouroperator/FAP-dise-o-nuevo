@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import type { MapProject } from "@/components/EcuadorMap";
@@ -36,6 +36,10 @@ const EcuadorMiniLocatorMap = dynamic(
   () => import("@/components/EcuadorMap").then((mod) => mod.EcuadorMiniLocatorMap),
   { ssr: false }
 );
+const ProvinceStreetMiniMap = dynamic(() => import("@/components/ProvinceStreetMiniMap"), {
+  ssr: false,
+  loading: () => <div className="h-[7.25rem] w-[9.5rem] animate-pulse rounded-md bg-[#E8E4D9] sm:h-32 sm:w-44" />,
+});
 
 function getImageSrc(img: string | { src: string }): string {
   return typeof img === "string" ? img : img.src;
@@ -368,18 +372,111 @@ function IconScale() {
   return <SvgIcon><path d="M12 4v16M8 20h8M12 6l6 3-6 3-6-3z" /></SvgIcon>;
 }
 
-function Fact({ icon, label, text, extra }: { icon: ReactNode; label: string; text: string; extra?: ReactNode }) {
+type FactItem = {
+  id: string;
+  icon: ReactNode;
+  label: string;
+  text: string;
+  mapProvinces?: string[];
+  onMapClick?: () => void;
+};
+
+function FactList({ items, defaultOpenId }: { items: FactItem[]; defaultOpenId?: string | null }) {
+  const [openId, setOpenId] = useState<string | null>(defaultOpenId ?? null);
+  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (hoverIntentTimerRef.current) clearTimeout(hoverIntentTimerRef.current);
+    };
+  }, []);
+
   return (
-    <li className="flex gap-3 border-b border-[#142b1f]/12 py-3.5 last:border-b-0">
-      <IconWrap>{icon}</IconWrap>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2E6B3F]">{label}</p>
-          {extra}
-        </div>
-        <p className="mt-1 text-[15px] font-medium leading-snug text-[#142b1f] sm:text-base">{text}</p>
-      </div>
-    </li>
+    <ul className="mt-5 border-t border-[#142b1f]/12">
+      {items.map((item) => {
+        const isOpen = openId === item.id;
+        const hasMap = Boolean(item.mapProvinces?.length);
+        return (
+          <li
+            key={item.id}
+            className="border-b border-[#142b1f]/12 last:border-b-0"
+            onMouseEnter={() => {
+              if (hoverIntentTimerRef.current) clearTimeout(hoverIntentTimerRef.current);
+              hoverIntentTimerRef.current = setTimeout(() => setOpenId(item.id), 280);
+            }}
+            onMouseLeave={() => {
+              if (hoverIntentTimerRef.current) {
+                clearTimeout(hoverIntentTimerRef.current);
+                hoverIntentTimerRef.current = null;
+              }
+            }}
+          >
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center gap-3 py-3.5 text-left group"
+              onClick={() => {
+                if (hoverIntentTimerRef.current) {
+                  clearTimeout(hoverIntentTimerRef.current);
+                  hoverIntentTimerRef.current = null;
+                }
+                setOpenId(isOpen ? null : item.id);
+              }}
+            >
+              <IconWrap>{item.icon}</IconWrap>
+              <p
+                className={`text-[11px] font-bold uppercase tracking-[0.14em] transition-colors ${
+                  isOpen ? "text-[#2E6B3F]" : "text-[#142b1f] group-hover:text-[#2E6B3F]"
+                }`}
+              >
+                {item.label}
+              </p>
+              <span
+                className={`ml-auto h-px flex-1 max-w-[4.5rem] bg-[#2E6B3F] transition-all duration-300 ${
+                  isOpen ? "opacity-100 max-w-[4.5rem]" : "opacity-0 max-w-0 group-hover:opacity-60 group-hover:max-w-8"
+                }`}
+              />
+            </button>
+            <div
+              className={`overflow-hidden transition-all duration-300 ease-out ${
+                isOpen
+                  ? hasMap
+                    ? "max-h-[340px] opacity-100 pb-4"
+                    : "max-h-28 opacity-100 pb-3.5"
+                  : "max-h-0 opacity-0"
+              }`}
+            >
+              <div className="flex flex-col gap-3 pl-9 sm:flex-row sm:items-start sm:gap-5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-medium leading-snug text-[#142b1f] sm:text-base">{item.text}</p>
+                  {item.onMapClick ? (
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        item.onMapClick?.();
+                      }}
+                      className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#2E6B3F] cursor-pointer hover:underline"
+                    >
+                      Ver en el mapa
+                    </button>
+                  ) : null}
+                </div>
+                {hasMap ? (
+                  <div
+                    className="flex shrink-0 flex-wrap items-end gap-3"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {item.mapProvinces!.map((province) => (
+                      <ProvinceStreetMiniMap key={province} province={province} />
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -423,14 +520,6 @@ function ThemeSwap({ open, label, onOpen, copy, form }: { open: boolean; label: 
   );
 }
 
-function MapLink({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B3F] cursor-pointer hover:underline">
-      Ver en el mapa
-    </button>
-  );
-}
-
 function Photo({ src, alt, className = "", blurred = false }: { src: string | { src: string }; alt: string; className?: string; blurred?: boolean }) {
   return (
     <div
@@ -464,14 +553,51 @@ function AdopcionBlock({ onMap }: { onMap: (zoneId: string) => void }) {
         <p className="max-w-lg text-base leading-relaxed text-[#3b473f] sm:text-lg">
           Para quien restaura el país de forma directa o entrega un regalo con vida y trazabilidad real.
         </p>
-        <ul className="mt-5 border-t border-[#142b1f]/12">
-          <Fact icon={<IconPin />} label="Territorios" text="Loja y Galápagos" extra={<MapLink onClick={() => onMap("loja-fincas")} />} />
-          <Fact icon={<IconCoin />} label="Costo" text="$20 USD por árbol: semilla, vivero, traslado, siembra y cuidado." />
-          <Fact icon={<IconBadge />} label="Certificado" text="Virtual, personalizado y con el nombre de quien adopta." />
-          <Fact icon={<IconCamera />} label="Fotografía" text="Una foto de la especie que quedó sembrada." />
-          <Fact icon={<IconPin />} label="En el mapa" text="La coordenada aparece en la web en hasta un mes." />
-          <Fact icon={<IconHand />} label="Visita" text="También puedes ir a ver el árbol en territorio." />
-        </ul>
+        <FactList
+          defaultOpenId="territorios"
+          items={[
+            {
+              id: "territorios",
+              icon: <IconPin />,
+              label: "Territorios",
+              text: "Loja y Galápagos",
+              mapProvinces: ["Loja", "Galápagos"],
+              onMapClick: () => onMap("loja-fincas"),
+            },
+            {
+              id: "costo",
+              icon: <IconCoin />,
+              label: "Costo",
+              text: "$20 USD por árbol: semilla, vivero, traslado, siembra y cuidado.",
+            },
+            {
+              id: "certificado",
+              icon: <IconBadge />,
+              label: "Certificado",
+              text: "Virtual, personalizado y con el nombre de quien adopta.",
+            },
+            {
+              id: "fotografia",
+              icon: <IconCamera />,
+              label: "Fotografía",
+              text: "Una foto de la especie que quedó sembrada.",
+            },
+            {
+              id: "mapa",
+              icon: <IconPin />,
+              label: "En el mapa",
+              text: "La coordenada aparece en la web en hasta un mes.",
+              mapProvinces: ["Loja"],
+              onMapClick: () => onMap("loja-fincas"),
+            },
+            {
+              id: "visita",
+              icon: <IconHand />,
+              label: "Visita",
+              text: "También puedes ir a ver el árbol en territorio.",
+            },
+          ]}
+        />
             </>
           }
           form={
@@ -540,25 +666,49 @@ function ViajerosBlock({ onMap }: { onMap: (zoneId: string) => void }) {
         <p className="max-w-md text-sm leading-relaxed text-[#3b473f] sm:text-base">
           Para viajeros y operadoras que convierten la huella del trayecto en restauración activa.
         </p>
-        <div className="mt-5 space-y-5">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#75B346]">Zona 1 · Loja</p>
-            <ul className="mt-1 border-t border-[#142b1f]/12">
-              <Fact icon={<IconTree />} label="Bosques" text="Recuperación de bosques afectados por tala e incendios. Meta ~1.400 ha." />
-              <Fact icon={<IconSchool />} label="Vivero escolar" text="Vivero e invernadero con la U.E. Lic. Miguel Antoliano Salinas Jaramillo, más talleres." extra={<MapLink onClick={() => onMap("loja-fincas")} />} />
-            </ul>
-          </div>
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#75B346]">Zona 2 · Santa Cruz</p>
-            <ul className="mt-1 border-t border-[#142b1f]/12">
-              <Fact icon={<IconLeaf />} label="Scalesia" text="Control de especies invasoras con siembra de Scalesia." />
-              <Fact icon={<IconHand />} label="Vivencia" text="El viajero siembra personalmente su árbol." extra={<MapLink onClick={() => onMap("galapagos")} />} />
-            </ul>
-          </div>
-          <ul className="border-t border-[#142b1f]/12">
-            <Fact icon={<IconBadge />} label="Respaldo externo" text="Caso de éxito con Responsible Travel y financiamiento de Kimkim. No pertenece a una zona de siembra." />
-          </ul>
-        </div>
+        <FactList
+          defaultOpenId="bosques"
+          items={[
+            {
+              id: "bosques",
+              icon: <IconTree />,
+              label: "Bosques · Loja",
+              text: "Recuperación de bosques afectados por tala e incendios. Meta ~1.400 ha.",
+              mapProvinces: ["Loja"],
+              onMapClick: () => onMap("loja-fincas"),
+            },
+            {
+              id: "vivero",
+              icon: <IconSchool />,
+              label: "Vivero escolar",
+              text: "Vivero e invernadero con la U.E. Lic. Miguel Antoliano Salinas Jaramillo, más talleres.",
+              mapProvinces: ["Loja"],
+              onMapClick: () => onMap("loja-fincas"),
+            },
+            {
+              id: "scalesia",
+              icon: <IconLeaf />,
+              label: "Scalesia · Santa Cruz",
+              text: "Control de especies invasoras con siembra de Scalesia.",
+              mapProvinces: ["Galápagos"],
+              onMapClick: () => onMap("galapagos"),
+            },
+            {
+              id: "vivencia",
+              icon: <IconHand />,
+              label: "Vivencia",
+              text: "El viajero siembra personalmente su árbol.",
+              mapProvinces: ["Galápagos"],
+              onMapClick: () => onMap("galapagos"),
+            },
+            {
+              id: "respaldo",
+              icon: <IconBadge />,
+              label: "Respaldo externo",
+              text: "Caso de éxito con Responsible Travel y financiamiento de Kimkim. No pertenece a una zona de siembra.",
+            },
+          ]}
+        />
             </>
           }
           form={
@@ -621,11 +771,33 @@ function EmpresasBlock({ onMap }: { onMap: (zoneId: string) => void }) {
         <p className="max-w-md text-sm leading-relaxed text-[#3b473f] sm:text-base">
           Para organizaciones que compensan su huella, involucran a sus equipos y necesitan metas verificables.
         </p>
-        <ul className="mt-5 border-t border-[#142b1f]/12">
-          <Fact icon={<IconBuilding />} label="Sedes permanentes" text="Loja y Galápagos: aportes a distancia o patrocinio de lotes." extra={<MapLink onClick={() => onMap("galapagos")} />} />
-          <Fact icon={<IconPin />} label="Cobertura nacional" text="Pichincha y otros sectores para jornadas presenciales de siembra." extra={<MapLink onClick={() => onMap("pichincha-zonas")} />} />
-          <Fact icon={<IconChart />} label="Beneficios" text="Paquetes por colaborador, reportes de impacto y team building." />
-        </ul>
+        <FactList
+          defaultOpenId="sedes"
+          items={[
+            {
+              id: "sedes",
+              icon: <IconBuilding />,
+              label: "Sedes permanentes",
+              text: "Loja y Galápagos: aportes a distancia o patrocinio de lotes.",
+              mapProvinces: ["Loja", "Galápagos"],
+              onMapClick: () => onMap("galapagos"),
+            },
+            {
+              id: "cobertura",
+              icon: <IconPin />,
+              label: "Cobertura nacional",
+              text: "Pichincha y otros sectores para jornadas presenciales de siembra.",
+              mapProvinces: ["Pichincha"],
+              onMapClick: () => onMap("pichincha-zonas"),
+            },
+            {
+              id: "beneficios",
+              icon: <IconChart />,
+              label: "Beneficios",
+              text: "Paquetes por colaborador, reportes de impacto y team building.",
+            },
+          ]}
+        />
             </>
           }
           form={
@@ -872,6 +1044,32 @@ export default function RaicesProductivasPage() {
     Math.max(0, timelineMilestones.length - TIMELINE_VISIBLE),
     Math.max(0, focusIndex - 1),
   );
+  const timelineLocal = Math.min(2, Math.max(0, focusIndex - windowStart));
+  /** Fallback estable SSR/hidratación (sin medir DOM). */
+  const timelineProgressFallback = ((timelineLocal + 0.5) / TIMELINE_VISIBLE) * 100;
+  const [timelineProgressPct, setTimelineProgressPct] = useState(timelineProgressFallback);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const box = timelineBoxRef.current;
+      if (!box) {
+        setTimelineProgressPct(timelineProgressFallback);
+        return;
+      }
+      const boxW = box.offsetWidth || 1;
+      const boxLeft = box.getBoundingClientRect().left;
+      const vw = window.innerWidth || boxW;
+      const stepPx = boxW / TIMELINE_VISIBLE;
+      const dragSteps = isDraggingTimeline ? -dragDeltaX / stepPx : 0;
+      const liveLocal = Math.min(2, Math.max(0, timelineLocal + dragSteps));
+      const toDot = boxLeft + ((liveLocal + 0.5) / TIMELINE_VISIBLE) * boxW;
+      setTimelineProgressPct(Math.min(100, Math.max(0, (toDot / vw) * 100)));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [timelineLocal, timelineProgressFallback, isDraggingTimeline, dragDeltaX]);
+
   const jumpToHito = (index: number) => {
     setFocusIndex(index);
   };
@@ -1136,20 +1334,7 @@ export default function RaicesProductivasPage() {
               <div className="pointer-events-none absolute top-1/2 left-[calc(50%-50vw)] z-0 h-px w-screen -translate-y-1/2 bg-[#6B3E1F]/25">
                 <div
                   className={`h-[3px] -translate-y-[1px] bg-[#75B346] ${isDraggingTimeline ? "transition-none" : "transition-all duration-700"}`}
-                  style={{
-                    width: `${(() => {
-                      const box = timelineBoxRef.current;
-                      const boxW = box?.offsetWidth || 900;
-                      const boxLeft = box?.getBoundingClientRect().left ?? 0;
-                      const vw = typeof window !== "undefined" ? window.innerWidth : boxW;
-                      const local = Math.min(2, Math.max(0, focusIndex - windowStart));
-                      const stepPx = boxW / 3;
-                      const dragSteps = isDraggingTimeline ? -dragDeltaX / stepPx : 0;
-                      const liveLocal = Math.min(2, Math.max(0, local + dragSteps));
-                      const toDot = boxLeft + ((liveLocal + 0.5) / 3) * boxW;
-                      return Math.min(100, Math.max(0, (toDot / vw) * 100));
-                    })()}%`,
-                  }}
+                  style={{ width: `${timelineProgressPct}%` }}
                 />
               </div>
 

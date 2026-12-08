@@ -489,11 +489,54 @@ export interface IsolatedProvinceItem {
   pins: { id: string; lng: number; lat: number }[];
 }
 
-export function EcuadorMiniLocatorMap({ activeProvince }: { activeProvince: string }) {
+/** Miniatura 2D: solo la provincia recortada (textura + máscara), sin el país entero. */
+export function ProvinceCropMiniMap({ province }: { province: string }) {
+  const key = normalizeName(province).replace(/[^a-z]/g, "");
+  const id = key.includes("galapagos") ? "galapagos" : key.includes("pichincha") ? "pichincha" : "loja";
+  const texVer = id === "galapagos" ? "5" : "1";
+  const aspect =
+    id === "pichincha" ? 1.53 : id === "galapagos" ? 1.26 : 0.98;
+
+  return (
+    <div
+      className="relative w-[5.5rem] sm:w-[6.75rem] shrink-0 select-none drop-shadow-[0_6px_12px_rgba(20,43,31,0.18)]"
+      style={{ aspectRatio: `${aspect}` }}
+    >
+      <img
+        src={`/terrain/${id}-texture.jpg?v=${texVer}`}
+        alt={province}
+        className="h-full w-full object-cover"
+        style={{
+          WebkitMaskImage: `url(/terrain/${id}-mask.png?v=${texVer})`,
+          maskImage: `url(/terrain/${id}-mask.png?v=${texVer})`,
+          WebkitMaskSize: "100% 100%",
+          maskSize: "100% 100%",
+          WebkitMaskRepeat: "no-repeat",
+          maskRepeat: "no-repeat",
+          WebkitMaskPosition: "center",
+          maskPosition: "center",
+        }}
+        draggable={false}
+      />
+    </div>
+  );
+}
+
+export function EcuadorMiniLocatorMap({
+  activeProvince,
+  uid = "default",
+}: {
+  activeProvince: string;
+  uid?: string;
+}) {
   const continentImgUrl = getImgSrc(ecuadorReliefImg);
   const galapagosImgUrl = getImgSrc(galapagosReliefImg);
   const normActive = normalizeName(activeProvince);
   const isGalapagosActive = normActive.includes("galapagos");
+  const bwId = `mini-bw-${uid}`;
+  const colorId = `mini-color-${uid}`;
+  const topoId = `mini-topo-pattern-${uid}`;
+  const galaId = `mini-galapagos-pattern-${uid}`;
 
   return (
     <div className="relative w-36 sm:w-44 aspect-[1.04/1] shrink-0 select-none">
@@ -508,7 +551,7 @@ export function EcuadorMiniLocatorMap({ activeProvince }: { activeProvince: stri
         className="h-full w-full overflow-visible"
       >
         <defs>
-          <filter id="mini-bw" colorInterpolationFilters="sRGB">
+          <filter id={bwId} colorInterpolationFilters="sRGB">
             <feColorMatrix type="saturate" values="0" />
             <feComponentTransfer>
               <feFuncR type="linear" slope="1.05" intercept="0.04" />
@@ -516,14 +559,14 @@ export function EcuadorMiniLocatorMap({ activeProvince }: { activeProvince: stri
               <feFuncB type="linear" slope="1.05" intercept="0.04" />
             </feComponentTransfer>
           </filter>
-          <filter id="mini-color" colorInterpolationFilters="sRGB">
+          <filter id={colorId} colorInterpolationFilters="sRGB">
             <feComponentTransfer>
               <feFuncR type="linear" slope="1.15" intercept="0.04" />
               <feFuncG type="linear" slope="1.55" intercept="0.08" />
               <feFuncB type="linear" slope="0.88" intercept="0" />
             </feComponentTransfer>
           </filter>
-          <pattern id="mini-topo-pattern" patternUnits="userSpaceOnUse" x="0" y="0" width="800" height="760">
+          <pattern id={topoId} patternUnits="userSpaceOnUse" x="0" y="0" width="800" height="760">
             <image href={continentImgUrl} x="0" y="0" width="800" height="760" preserveAspectRatio="none" />
           </pattern>
         </defs>
@@ -536,8 +579,8 @@ export function EcuadorMiniLocatorMap({ activeProvince }: { activeProvince: stri
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
-                  fill="url(#mini-topo-pattern)"
-                  filter={active ? "url(#mini-color)" : "url(#mini-bw)"}
+                  fill={`url(#${topoId})`}
+                  filter={active ? `url(#${colorId})` : `url(#${bwId})`}
                   stroke={active ? "#2E6B3F" : "rgba(20, 43, 31, 0.25)"}
                   strokeWidth={active ? 3.2 : 0.9}
                   style={{
@@ -564,7 +607,7 @@ export function EcuadorMiniLocatorMap({ activeProvince }: { activeProvince: stri
           className="h-full w-full overflow-visible"
         >
           <defs>
-            <pattern id="mini-galapagos-pattern" patternUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
+            <pattern id={galaId} patternUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
               <image href={galapagosImgUrl} x="0" y="0" width="300" height="300" preserveAspectRatio="none" />
             </pattern>
           </defs>
@@ -574,8 +617,8 @@ export function EcuadorMiniLocatorMap({ activeProvince }: { activeProvince: stri
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
-                  fill="url(#mini-galapagos-pattern)"
-                  filter={isGalapagosActive ? "url(#mini-color)" : "url(#mini-bw)"}
+                  fill={`url(#${galaId})`}
+                  filter={isGalapagosActive ? `url(#${colorId})` : `url(#${bwId})`}
                   stroke={isGalapagosActive ? "#2E6B3F" : "rgba(20, 43, 31, 0.25)"}
                   strokeWidth={isGalapagosActive ? 4 : 1}
                   style={{
