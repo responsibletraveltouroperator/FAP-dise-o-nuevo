@@ -57,11 +57,6 @@ h1, h2, h3, h4 {
   100% { transform: scale(0.9); opacity: 0; }
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
 @keyframes lineReveal {
   0% {
     transform: translateY(105%);
@@ -118,15 +113,6 @@ h1, h2, h3, h4 {
 
 .animate-pulse-pin {
   animation: pulsePin 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 20s linear infinite;
-}
-.animate-marquee:hover {
-  animation-play-state: paused;
 }
 
 @keyframes crossfadeIn {

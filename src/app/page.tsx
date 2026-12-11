@@ -123,11 +123,60 @@ function IconChart() {
   );
 }
 
-function IconLeaf() {
+/** Cinta que avanza sola y se puede arrastrar; los hijos deben venir duplicados (dos copias iguales). */
+function DraggableMarquee({ durationSeconds, children }: { durationSeconds: number; children: React.ReactNode }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const dragRef = useRef<{ startX: number; startOffset: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const track = trackRef.current;
+      const dt = Math.min(now - last, 100) / 1000;
+      last = now;
+      if (track) {
+        const half = track.scrollWidth / 2;
+        if (half > 0) {
+          if (!dragRef.current) offsetRef.current -= (half / durationSeconds) * dt;
+          offsetRef.current = ((offsetRef.current % half) - half) % half;
+          track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [durationSeconds]);
+
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
   return (
-    <svg className="w-6 h-6 text-[#75B346] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A9.45 9.45 0 0 0 17 8zm-7.5 5.5c2.3 0 4.2-1.9 4.2-4.2 0-.4-.1-.8-.2-1.1A8.9 8.9 0 0 0 9.5 13.5z" />
-    </svg>
+    <div
+      ref={trackRef}
+      className={`flex w-max touch-pan-y select-none items-center will-change-transform ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+      onPointerDown={(event) => {
+        dragRef.current = { startX: event.clientX, startOffset: offsetRef.current };
+        setDragging(true);
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        if (!dragRef.current) return;
+        offsetRef.current = dragRef.current.startOffset + (event.clientX - dragRef.current.startX);
+      }}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -214,6 +263,7 @@ interface ProjectItem {
   // Coordenadas geográficas reales [longitud, latitud] para MapLibre
   lng: number;
   lat: number;
+  extraPins?: { lng: number; lat: number }[];
   // Coordenadas relativas (%) sobre el mapa topográfico
   pin: { x: number; y: number; label: string };
 }
@@ -249,8 +299,8 @@ const projectsList: ProjectItem[] = [
     ctaText: "Unirme a la Brigada",
     ctaLink: "#contacto",
     bgPhoto: mapaExperienciasImg,
-    lng: -79.40,
-    lat: -4.30,
+    lng: -79.45,
+    lat: -4.5,
     pin: { x: 45, y: 84, label: "San Antonio de las Aradas" }
   },
   {
@@ -258,14 +308,18 @@ const projectsList: ProjectItem[] = [
     name: "Adopta un Árbol + Proyecto Carbon Offset",
     category: "proyectos",
     themeCategory: "conservacion",
-    place: "Tena / Napo",
+    place: "Loja · Pichincha · Galápagos",
     tag: "Reforestación y compensación de huella",
     description: "Reforestación de especies nativas y compensación de huella de carbono junto a familias y comunidades locales.",
     ctaText: "Conocer e Impulsar",
     ctaLink: "/proyectos/raices-productivas",
     bgPhoto: "/imagenes/Acciones%20FAP/_DSC0943.webp",
-    lng: -77.85,
-    lat: -0.68,
+    lng: -79.2,
+    lat: -3.95,
+    extraPins: [
+      { lng: -78.7, lat: -0.1 },
+      { lng: -90.4, lat: -0.64 },
+    ],
     pin: { x: 67, y: 35, label: "Adopta un Árbol" }
   },
   {
@@ -294,8 +348,8 @@ const projectsList: ProjectItem[] = [
     ctaText: "Adoptar un apicultor",
     ctaLink: "#contacto",
     bgPhoto: "/imagenes/Paisajes%20FAP/20230825_153557.webp",
-    lng: -79.68,
-    lat: -4.18,
+    lng: -79.95,
+    lat: -4.08,
     pin: { x: 46, y: 80, label: "Purunuma" }
   },
   {
@@ -324,8 +378,8 @@ const projectsList: ProjectItem[] = [
     ctaText: "Conocer publicaciones",
     ctaLink: "#contacto",
     bgPhoto: "/imagenes/Paisajes%20FAP/20230825_153557.webp",
-    lng: -79.45,
-    lat: -3.96,
+    lng: -79.35,
+    lat: -3.62,
     pin: { x: 49, y: 76, label: "Poesía Gaonesa" }
   },
   {
@@ -367,27 +421,21 @@ const categoryLabels = {
 const aboutItemsList = [
   {
     id: 0,
-    title: "Nuestra Identidad",
+    title: "Misión",
     icon: <IconUser />,
-    text: "Integramos armónicamente recursos humanos, ambientales y económicos en proyectos sostenibles junto a las comunidades."
+    text: "Integrar armónicamente recursos humanos, ambientales y económicos en proyectos sostenibles junto a las comunidades."
   },
   {
     id: 1,
-    title: "Áreas de Intervención",
+    title: "Visión",
     icon: <IconHeart />,
-    text: "Reforestación de bosques nativos, desarrollo comunitario participativo, soberanía hídrica y comercio justo en territorio."
+    text: "Territorios con bosques nativos restaurados, comunidades organizadas y economías locales justas en la Amazonía, Andes y Galápagos."
   },
   {
     id: 2,
     title: "Modelo de Acción",
     icon: <IconChart />,
     text: "Implementamos proyectos avalados directamente por las comunidades, fortaleciendo sus cadenas productivas locales."
-  },
-  {
-    id: 3,
-    title: "Formas de Contribuir",
-    icon: <IconLeaf />,
-    text: "Participa a través de voluntariado activo en campo, alianzas de sostenibilidad corporativa o donaciones directas."
   }
 ];
 
@@ -396,29 +444,32 @@ const mainSponsorLogo = {
   src: "/imagenes/logos/Logo-RT.webp",
 };
 
+const sponsorLabelClass =
+  "whitespace-nowrap text-sm font-bold uppercase tracking-wider text-white/70 sm:text-[15px]";
+
 const allianceLogos = [
   {
     alt: "CAF International",
     src: "/imagenes/logos/CAF%20international-clear-bw-light.png",
-    box: "h-[192px] w-[192px] sm:h-[208px] sm:w-[208px]",
+    box: "h-[152px] w-[152px] sm:h-[168px] sm:w-[168px]",
     img: "h-[86%] w-[86%]",
   },
   {
     alt: "Maecenata Stiftung",
     src: "/imagenes/logos/MAECENATA-clear-bw-light.png",
-    box: "h-[192px] w-[192px] sm:h-[208px] sm:w-[208px]",
+    box: "h-[152px] w-[152px] sm:h-[168px] sm:w-[168px]",
     img: "h-[88%] w-[88%]",
   },
   {
     alt: "Premios Verdes",
     src: "/imagenes/logos/PV1-clear-bw.png",
-    box: "h-[192px] w-[260px] sm:h-[208px] sm:w-[280px]",
+    box: "h-[152px] w-[220px] sm:h-[168px] sm:w-[240px]",
     img: "h-full w-full scale-[1.15]",
   },
   {
     alt: "Zoological Association of America",
     src: "/imagenes/logos/ZAA%20logo%20with%20tagline%20white-clear-bw.png",
-    box: "h-[192px] w-[210px] sm:h-[208px] sm:w-[228px]",
+    box: "h-[152px] w-[170px] sm:h-[168px] sm:w-[188px]",
     img: "h-[80%] w-[80%]",
   },
 ];
@@ -562,6 +613,7 @@ export default function Page() {
   const themeDropdownRef = useRef<HTMLDivElement>(null);
   const [activeProjectId, setActiveProjectId] = useState<string>("");
   const [mapSelectedProjectId, setMapSelectedProjectId] = useState<string | null>(null);
+  const [provinceCycleIds, setProvinceCycleIds] = useState<string[] | null>(null);
   const [autoCycleMap, setAutoCycleMap] = useState(true);
   const [isProyectosPaused, setIsProyectosPaused] = useState(false);
   const projHoverIntentRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -631,6 +683,7 @@ export default function Page() {
   useEffect(() => {
     const applyNavPayload = (payload: { category: "proyectos" | "experiencias" | "empresas"; projectId?: string }) => {
       setAutoCycleMap(false);
+      setProvinceCycleIds(null);
       setSelectedCategory(payload.category);
       setSelectedThemeFilter("all");
       if (payload.projectId) {
@@ -693,7 +746,7 @@ export default function Page() {
   useEffect(() => {
     if (isNosotrosPaused) return;
     const textTimer = setInterval(() => {
-      setActiveExpandedId((prev) => ((prev ?? -1) + 1) % 4);
+      setActiveExpandedId((prev) => ((prev ?? -1) + 1) % aboutItemsList.length);
     }, 3000);
     return () => clearInterval(textTimer);
   }, [isNosotrosPaused]);
@@ -723,6 +776,26 @@ export default function Page() {
       if (intervalId) clearInterval(intervalId);
     };
   }, [autoCycleMap, selectedCategory]);
+
+  // Al tocar una provincia con varios proyectos, se van alternando solos mientras siga elegida
+  useEffect(() => {
+    if (!provinceCycleIds || provinceCycleIds.length < 2) return;
+    let step = 0;
+    const timer = setInterval(() => {
+      step = (step + 1) % provinceCycleIds.length;
+      setActiveProjectId(provinceCycleIds[step]);
+      setMapSelectedProjectId(provinceCycleIds[step]);
+    }, 4200);
+    return () => clearInterval(timer);
+  }, [provinceCycleIds]);
+
+  useEffect(() => {
+    if (mapSelectedProjectId === null) setProvinceCycleIds(null);
+  }, [mapSelectedProjectId]);
+
+  useEffect(() => {
+    setProvinceCycleIds(null);
+  }, [selectedCategory]);
 
   // Cuando está abierta la lista de Proyectos (marfil), va rotando suavemente cada proyecto
   useEffect(() => {
@@ -759,8 +832,8 @@ export default function Page() {
       )
     : projectsList.filter((p) => p.category === "proyectos");
 
-  const provinceByProjectId: Record<string, string> = {
-    napo: "Napo",
+  const provinceByProjectId: Record<string, string | string[]> = {
+    napo: ["Loja", "Pichincha", "Galápagos"],
     "loma-delgada": "Pastaza",
     "abejas-purunuma": "Loja",
     "chaka-sucua": "Morona Santiago",
@@ -771,9 +844,9 @@ export default function Page() {
     costa: "Guayas",
   };
 
-  const mapHighlightRegions = visibleMapProjects
-    .filter((p) => provinceByProjectId[p.id])
-    .map((p) => ({ id: p.id, province: provinceByProjectId[p.id] }));
+  const mapHighlightRegions = visibleMapProjects.flatMap((p) =>
+    [provinceByProjectId[p.id] ?? []].flat().map((province) => ({ id: p.id, province }))
+  );
   const currentProject = projectsList.find(p => p.id === activeProjectId);
   const hasDarkPhotoBg = true;
   const cutoutBgByProjectId: Record<string, { src: string; alt: string; restOffsetY: number }> = {
@@ -1144,7 +1217,11 @@ export default function Page() {
                         : "border-transparent text-[#142b1f]/60 hover:text-[#142b1f]"
                     }`}
                   >
-                    {categoryLabels[cat]}
+                    {{
+                      proyectos: "Proyectos",
+                      experiencias: "Voluntariado",
+                      empresas: "Soluciones para Empresas",
+                    }[cat]}
                   </button>
                 );
               })}
@@ -1172,9 +1249,18 @@ export default function Page() {
                   darkBg={isDarkMapaText}
                   onSelectProject={(proj) => {
                     setAutoCycleMap(false);
+                    setProvinceCycleIds(null);
                     setActiveProjectId(proj.id);
                     setSelectedCategory(proj.category);
                     setMapSelectedProjectId(proj.id);
+                  }}
+                  onSelectProvince={(provinceProjects) => {
+                    const first = provinceProjects[0];
+                    setAutoCycleMap(false);
+                    setProvinceCycleIds(provinceProjects.map((p) => p.id));
+                    setActiveProjectId(first.id);
+                    setSelectedCategory(first.category);
+                    setMapSelectedProjectId(first.id);
                   }}
                 />
               )}
@@ -1487,15 +1573,10 @@ export default function Page() {
       {/* ============================================================== */}
       <section className="w-full bg-[#142b1f] text-white py-[49px] sm:py-[65px] px-6 sm:px-10 lg:px-12">
         <div className="max-w-[1400px] mx-auto">
-          <p className="text-xs uppercase font-bold tracking-wider text-[#B7D84B] mb-5 text-center">
-            Alianzas y Patrocinadores
-          </p>
-          <div className="flex items-center gap-5 md:gap-7 lg:gap-8">
-            <div className="flex w-[170px] shrink-0 flex-col items-center justify-center gap-1.5 sm:w-[190px]">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-white/50 sm:text-[10px]">
-                Patrocinador principal
-              </p>
-              <div className="flex h-[156px] w-[156px] items-center justify-center sm:h-[172px] sm:w-[172px]">
+          <div className="flex items-stretch gap-5 md:gap-7 lg:gap-8">
+            <div className="flex w-[250px] shrink-0 flex-col items-center justify-center gap-2 pl-4 sm:w-[300px] sm:pl-8 lg:w-[430px] lg:pl-[142px]">
+              <p className={sponsorLabelClass}>Patrocinador principal</p>
+              <div className="flex h-[190px] w-[190px] items-center justify-center sm:h-[210px] sm:w-[210px]">
                 <img
                   src={mainSponsorLogo.src}
                   alt={mainSponsorLogo.alt}
@@ -1504,10 +1585,12 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+            <div className="flex min-w-0 flex-1 flex-col gap-2 lg:mr-10">
+            <p className={`${sponsorLabelClass} pl-4 sm:pl-5`}>Aliados</p>
+            <div className="relative flex min-h-0 min-w-0 flex-1 items-center overflow-hidden">
               <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#142b1f] to-transparent sm:w-12" />
               <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#142b1f] to-transparent sm:w-12" />
-              <div className="animate-marquee flex items-center [animation-duration:56s]">
+              <DraggableMarquee durationSeconds={56}>
                 {[0, 1].map((copy) => (
                   <div
                     key={copy}
@@ -1522,13 +1605,15 @@ export default function Page() {
                         <img
                           src={logo.src}
                           alt={copy === 0 ? logo.alt : ""}
+                          draggable={false}
                           className={`object-contain opacity-95 transition-opacity hover:opacity-100 ${logo.img}`}
                         />
                       </div>
                     ))}
                   </div>
                 ))}
-              </div>
+              </DraggableMarquee>
+            </div>
             </div>
           </div>
         </div>

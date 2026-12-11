@@ -479,7 +479,7 @@ export function SiteFooter() {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-400 gap-4">
           <p>© 2026 Fundación Amazonía Productiva. Todos los derechos reservados.</p>
-          <p>Ecuador · Amazonía · Galápagos</p>
+          <p>Ecuador ONG</p>
         </div>
       </div>
     </footer>

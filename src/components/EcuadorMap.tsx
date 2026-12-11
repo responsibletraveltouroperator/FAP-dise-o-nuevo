@@ -31,6 +31,35 @@ export interface MapProject {
   tag: string;
   lng: number;
   lat: number;
+  /** Más ubicaciones del mismo proyecto; las de longitud <= -84 se dibujan en el recuadro de Galápagos. */
+  extraPins?: { lng: number; lat: number }[];
+}
+
+const GALAPAGOS_MAX_LNG = -84;
+/** El recuadro de Galápagos (viewBox 300) se dibuja a ~la mitad de escala que el continente (viewBox 800). */
+const GALAPAGOS_PIN_BOOST = 2.25;
+
+function PinGlyph({ selected, scale }: { selected: boolean; scale: number }) {
+  return (
+    <g transform="translate(-12, -24)">
+      <g
+        className="transition-transform duration-300"
+        style={{
+          transform: `scale(${scale})`,
+          transformOrigin: "12px 24px",
+          filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))",
+        }}
+      >
+        <path
+          d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
+          fill="#ffffff"
+          stroke={selected ? "#B7D84B" : "#142b1f"}
+          strokeWidth={selected ? 1.8 : 1.1}
+        />
+        <circle cx="12" cy="9" r="2.6" fill={selected ? "#2E6B3F" : "#142b1f"} />
+      </g>
+    </g>
+  );
 }
 
 export interface HighlightRegion {
@@ -42,6 +71,8 @@ interface EcuadorMapProps {
   projects: MapProject[];
   activeProjectId: string;
   onSelectProject: (proj: MapProject) => void;
+  /** Al tocar una provincia con varios proyectos (no un pin) recibe todos los de esa provincia. */
+  onSelectProvince?: (projects: MapProject[]) => void;
   /** Si llega, el mapa ilumina provincias enteras y oculta los puntos. */
   highlightRegions?: HighlightRegion[];
   showLegend?: boolean;
@@ -63,6 +94,7 @@ export default function EcuadorMap({
   projects,
   activeProjectId,
   onSelectProject,
+  onSelectProvince,
   highlightRegions,
   showLegend = true,
   scatterPins,
@@ -75,6 +107,16 @@ export default function EcuadorMap({
   const galapagosProject = projects.find(p => p.id === "galapagos");
   const continentProjects = projects.filter(p => p.id !== "galapagos");
   const galapagosRegion = highlightRegions?.find((region) => normalizeName(region.province).includes("galapagos"));
+  const galapagosInsetScale =
+    isolatedStage === "isolated"
+      ? galapagosRegion?.id === activeProjectId
+        ? 1.32
+        : 1.24
+      : isolatedStage === "lit" && galapagosRegion
+        ? 1.14
+        : galapagosRegion && galapagosRegion.id === activeProjectId
+          ? 1.25
+          : 1;
 
   const regionForProvince = (name: string) => {
     if (!highlightRegions) return undefined;
@@ -233,7 +275,12 @@ export default function EcuadorMap({
                     strokeWidth={strokeWidth}
                     filter={light}
                     onClick={() => {
-                      if (region) selectRegion(region.id);
+                      if (!region) return;
+                      const provinceProjects = [...new Set(provinceRegions.map((r) => r.id))]
+                        .map((id) => projects.find((p) => p.id === id))
+                        .filter((p): p is MapProject => Boolean(p));
+                      if (onSelectProvince && provinceProjects.length > 1) onSelectProvince(provinceProjects);
+                      else selectRegion(region.id);
                     }}
                     onMouseEnter={() => {
                       if (interactive) setHoveredProvince(provinceName);
@@ -265,29 +312,7 @@ export default function EcuadorMap({
                 onClick={() => onSelectProject(proj)}
                 className="cursor-pointer group"
               >
-                <g transform="translate(-12, -24)">
-                  <g
-                    className="transition-transform duration-300"
-                    style={{
-                      transform: `scale(${isSelected ? 1.24 : 0.96})`,
-                      transformOrigin: "12px 24px",
-                      filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))",
-                    }}
-                  >
-                    <path
-                      d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
-                      fill="#ffffff"
-                      stroke={isSelected ? "#B7D84B" : "#142b1f"}
-                      strokeWidth={isSelected ? 1.8 : 1.1}
-                    />
-                    <circle
-                      cx="12"
-                      cy="9"
-                      r="2.6"
-                      fill={isSelected ? "#2E6B3F" : "#142b1f"}
-                    />
-                  </g>
-                </g>
+                <PinGlyph selected={isSelected} scale={isSelected ? 1.24 : 0.96} />
 
                 <text
                   textAnchor="middle"
@@ -307,6 +332,24 @@ export default function EcuadorMap({
               </Marker>
             );
           })}
+          {isolatedStage !== "isolated" &&
+            continentProjects.flatMap((proj) =>
+              (proj.extraPins ?? [])
+                .filter((pin) => pin.lng > GALAPAGOS_MAX_LNG)
+                .map((pin) => (
+                  <Marker
+                    key={`${proj.id}-${pin.lng}-${pin.lat}`}
+                    coordinates={[pin.lng, pin.lat]}
+                    onClick={() => onSelectProject(proj)}
+                    className="cursor-pointer"
+                  >
+                    <PinGlyph
+                      selected={activeProjectId === proj.id}
+                      scale={activeProjectId === proj.id ? 1.24 : 0.96}
+                    />
+                  </Marker>
+                ))
+            )}
           {scatterPins?.filter((pin) => pin.lng > -84).map((pin) => (
             <Marker key={pin.id} coordinates={[pin.lng, pin.lat]}>
               <circle r={4.2} fill="#E6D3B8" opacity={0.45} style={{ animation: "fadeOnly 0.55s ease both" }} />
@@ -318,16 +361,9 @@ export default function EcuadorMap({
         {/* ISLAS GALÁPAGOS CON RELIEVE REAL (Sin efecto hover en islas; solo el pin interactúa) */}
         <div
           className={`absolute top-[3%] left-[2%] w-[calc(22%-50px)] sm:w-[calc(24%-50px)] aspect-square pointer-events-auto origin-center transition-transform duration-700 ${darkBg ? "drop-shadow-[0_0_14px_rgba(255,255,255,0.55)]" : "drop-shadow-[0_10px_18px_rgba(20,43,31,0.2)]"} ${
-            isolatedStage === "isolated"
-              ? galapagosRegion?.id === activeProjectId
-                ? "z-10 scale-[1.32]"
-                : "z-10 scale-[1.24]"
-              : isolatedStage === "lit" && galapagosRegion
-                ? "z-10 scale-[1.14]"
-                : galapagosRegion && galapagosRegion.id === activeProjectId
-                  ? "z-10 scale-125"
-                  : "scale-100"
+            galapagosInsetScale > 1 ? "z-10" : ""
           }`}
+          style={{ transform: `scale(${galapagosInsetScale})` }}
         >
           {galapagosRegion && (
             <button
@@ -424,31 +460,30 @@ export default function EcuadorMap({
                 onClick={() => onSelectProject(galapagosProject)}
                 className="cursor-pointer group"
               >
-                <g transform="translate(-12, -24)">
-                  <g
-                    className="transition-transform duration-300"
-                    style={{
-                      transform: `scale(${activeProjectId === "galapagos" ? 1.22 : 0.92})`,
-                      transformOrigin: "12px 24px",
-                      filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))",
-                    }}
-                  >
-                    <path
-                      d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
-                      fill="#ffffff"
-                      stroke={activeProjectId === "galapagos" ? "#B7D84B" : "#142b1f"}
-                      strokeWidth={activeProjectId === "galapagos" ? 1.8 : 1.1}
-                    />
-                    <circle
-                      cx="12"
-                      cy="9"
-                      r="2.6"
-                      fill={activeProjectId === "galapagos" ? "#2E6B3F" : "#142b1f"}
-                    />
-                  </g>
-                </g>
+                <PinGlyph
+                  selected={activeProjectId === "galapagos"}
+                  scale={((activeProjectId === "galapagos" ? 1.24 : 0.96) * GALAPAGOS_PIN_BOOST) / galapagosInsetScale}
+                />
               </Marker>
             )}
+            {isolatedStage !== "isolated" &&
+              continentProjects.flatMap((proj) =>
+                (proj.extraPins ?? [])
+                  .filter((pin) => pin.lng <= GALAPAGOS_MAX_LNG)
+                  .map((pin) => (
+                    <Marker
+                      key={`${proj.id}-${pin.lng}-${pin.lat}`}
+                      coordinates={[pin.lng, pin.lat]}
+                      onClick={() => onSelectProject(proj)}
+                      className="cursor-pointer"
+                    >
+                      <PinGlyph
+                        selected={activeProjectId === proj.id}
+                        scale={((activeProjectId === proj.id ? 1.24 : 0.96) * GALAPAGOS_PIN_BOOST) / galapagosInsetScale}
+                      />
+                    </Marker>
+                  ))
+              )}
             {scatterPins?.filter((pin) => pin.lng <= -84).map((pin) => (
               <Marker key={pin.id} coordinates={[pin.lng, pin.lat]}>
                 <circle r={5} fill="#E6D3B8" opacity={0.5} style={{ animation: "fadeOnly 0.55s ease both" }} />
