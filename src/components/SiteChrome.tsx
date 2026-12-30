@@ -25,7 +25,7 @@ function Logo({ light = false }: { light?: boolean }) {
         alt="Fundación Amazonía Productiva"
         className={
           light
-            ? "h-[96px] sm:h-[106px] -my-4 w-auto object-contain"
+            ? "h-[114px] sm:h-[130px] -my-4 w-auto object-contain"
             : "h-16 sm:h-[70px] w-auto object-contain"
         }
       />
@@ -101,6 +101,27 @@ const projectMenuTree: {
 ];
 
 function ViscachaFloatButton() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const checkScroll = () => {
+      const heroSection = document.querySelector("main > section");
+      if (heroSection && heroSection.getBoundingClientRect().height >= window.innerHeight * 0.7) {
+        const rect = heroSection.getBoundingClientRect();
+        setVisible(rect.bottom <= window.innerHeight * 0.85);
+      } else {
+        setVisible(window.scrollY > 120);
+      }
+    };
+    checkScroll();
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    window.addEventListener("resize", checkScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkScroll);
+      window.removeEventListener("resize", checkScroll);
+    };
+  }, []);
+
   return (
     <a
       href="https://wa.me/593991345174"
@@ -108,7 +129,11 @@ function ViscachaFloatButton() {
       rel="noopener noreferrer"
       aria-label="Contactar por WhatsApp — Viscacha"
       title="Viscacha"
-      className="fixed bottom-5 right-5 z-[70] inline-flex h-[72px] w-[72px] items-center justify-center rounded-full transition-transform duration-300 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7D84B] sm:bottom-7 sm:right-7 sm:h-[88px] sm:w-[88px]"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      className={`fixed bottom-5 right-5 z-[70] inline-flex h-[72px] w-[72px] items-center justify-center rounded-full transition-all duration-300 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7D84B] sm:bottom-7 sm:right-7 sm:h-[88px] sm:w-[88px] ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+      }`}
     >
       <img
         src="/imagenes/logos/VISCACHA.png"
@@ -264,11 +289,10 @@ export function SiteHeader() {
           onMouseLeave={() => setVoluntariadoOpen(false)}
         >
           <a
-            href="/#mapa"
+            href="/voluntariado"
             onClick={() => {
               setMenuOpen(false);
               setVoluntariadoOpen(false);
-              dispatchMapaNav({ category: "experiencias" });
             }}
             className="inline-flex items-center gap-1 hover:text-[#B7D84B] transition-colors whitespace-nowrap"
           >
@@ -286,22 +310,20 @@ export function SiteHeader() {
           >
             <div className="md:w-64 md:rounded-xl md:bg-[#142b1f]/95 md:backdrop-blur-md md:border md:border-white/15 md:shadow-xl md:py-2 flex flex-col">
               <a
-                href="/#mapa"
+                href="/voluntariado#lugares"
                 onClick={() => {
                   setMenuOpen(false);
                   setVoluntariadoOpen(false);
-                  dispatchMapaNav({ category: "experiencias", projectId: "aradas" });
                 }}
                 className="px-4 py-2 text-left text-xs sm:text-sm text-white/90 hover:text-[#B7D84B] md:hover:bg-white/5 transition-colors"
               >
                 San Antonio de las Aradas
               </a>
               <a
-                href="/#mapa"
+                href="/voluntariado#lugares"
                 onClick={() => {
                   setMenuOpen(false);
                   setVoluntariadoOpen(false);
-                  dispatchMapaNav({ category: "experiencias", projectId: "galapagos" });
                 }}
                 className="px-4 py-2 text-left text-xs sm:text-sm text-white/90 hover:text-[#B7D84B] md:hover:bg-white/5 transition-colors"
               >
@@ -323,7 +345,7 @@ export function SiteHeader() {
         </a>
 
         <a
-          href="/#contacto"
+          href="/ecotienda-blog"
           onClick={() => setMenuOpen(false)}
           className="hover:text-[#B7D84B] transition-colors whitespace-nowrap"
         >
@@ -381,42 +403,42 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-12 relative z-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-white/10">
-          <div className="lg:col-span-5 space-y-4">
+      <div className="max-w-[1520px] mx-auto px-6 sm:px-10 lg:px-12 relative z-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 pb-14 border-b border-white/10">
+          <div className="lg:col-span-4 space-y-4">
             <Logo light={true} />
-            <p className="text-sm text-neutral-300 leading-relaxed mt-2 max-w-sm">
+            <p className="text-base text-neutral-300 leading-relaxed mt-2 max-w-sm">
               Súmate a nuestro boletín para recibir historias de territorio, convocatorias de voluntariado y avances de proyectos.
             </p>
             <form onSubmit={(e) => e.preventDefault()} className="flex gap-2 max-w-md pt-2">
               <input
                 type="email"
                 placeholder="Tu correo electrónico..."
-                className="w-full bg-white/10 border border-white/20 text-white placeholder-neutral-400 px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-[#B7D84B]"
+                className="w-full bg-white/10 border border-white/20 text-white placeholder-neutral-400 px-4 py-2.5 rounded-xl text-base focus:outline-none focus:border-[#B7D84B]"
                 required
               />
               <button
                 type="submit"
-                className="bg-[#B7D84B] hover:bg-[#b5e642] text-[#0c0e0b] font-bold px-5 py-2.5 rounded-xl text-sm transition-colors shrink-0"
+                className="bg-[#B7D84B] hover:bg-[#b5e642] text-[#0c0e0b] font-bold px-5 py-2.5 rounded-xl text-base transition-colors shrink-0"
               >
                 Suscribirme
               </button>
             </form>
           </div>
 
-          <div className="lg:col-span-4 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#B7D84B]">Contacto Oficial</h4>
-            <p className="text-sm text-neutral-300">
+          <div className="lg:col-span-3 space-y-3.5">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[#B7D84B]">Contacto Oficial</h4>
+            <p className="text-base text-neutral-300">
               <strong className="block text-white font-semibold">Dirección:</strong>
               Mariscal Foch E4-261 y Av. Río Amazonas, Quito - Ecuador.
             </p>
-            <p className="text-sm text-neutral-300">
+            <p className="text-base text-neutral-300">
               <strong className="block text-white font-semibold">Teléfono / WhatsApp:</strong>
               <a href="https://wa.me/593991345174" target="_blank" rel="noopener noreferrer" className="hover:text-[#B7D84B] transition-colors">
                 +593 99 134 5174
               </a>
             </p>
-            <p className="text-sm text-neutral-300">
+            <p className="text-base text-neutral-300">
               <strong className="block text-white font-semibold">Correo Electrónico:</strong>
               <a href="mailto:support@fapecuador.org" className="hover:text-[#B7D84B] transition-colors">
                 support@fapecuador.org
@@ -424,9 +446,9 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#B7D84B]">Enlaces Legales &amp; Redes</h4>
-            <ul className="space-y-1.5 text-sm text-neutral-300">
+          <div className="lg:col-span-2 space-y-3.5">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[#B7D84B]">Enlaces Legales &amp; Redes</h4>
+            <ul className="space-y-2 text-base text-neutral-300">
               <li><a href="/#inicio" className="hover:text-[#B7D84B] transition-colors">Inicio</a></li>
               <li><a href="/#nosotros" className="hover:text-[#B7D84B] transition-colors">¿Quiénes somos?</a></li>
               <li><a href="/#mapa" className="hover:text-[#B7D84B] transition-colors">Proyectos y Mapa</a></li>
@@ -441,7 +463,7 @@ export function SiteFooter() {
                 title="Instagram"
                 className="text-neutral-300 hover:text-[#B7D84B] transition-colors"
               >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -455,7 +477,7 @@ export function SiteFooter() {
                 title="Facebook"
                 className="text-neutral-300 hover:text-[#B7D84B] transition-colors"
               >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                 </svg>
               </a>
@@ -467,7 +489,7 @@ export function SiteFooter() {
                 title="LinkedIn"
                 className="text-neutral-300 hover:text-[#B7D84B] transition-colors"
               >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
                   <rect width="4" height="12" x="2" y="9" />
                   <circle cx="4" cy="4" r="2" />
@@ -475,9 +497,31 @@ export function SiteFooter() {
               </a>
             </div>
           </div>
+
+          <div className="lg:col-span-3 flex items-center justify-start lg:-ml-10">
+            <div className="flex flex-col items-center gap-0">
+              <div className="flex items-center justify-center">
+                <img
+                  src="/imagenes/logos/CAF%20international-clear-bw-light.png"
+                  alt="Validated Organization CAF International"
+                  className="h-32 sm:h-36 -mr-4 sm:-mr-5 w-auto object-contain brightness-[1.35] contrast-110"
+                />
+                <img
+                  src="/imagenes/logos/MAECENATA-clear-bw-light.png"
+                  alt="Maecenata Stiftung"
+                  className="h-32 sm:h-36 -ml-4 sm:-ml-5 w-auto object-contain brightness-[1.35] contrast-110"
+                />
+              </div>
+              <img
+                src="/imagenes/logos/PV1-clear.png"
+                alt="Premios Verdes"
+                className="h-48 sm:h-64 -mt-14 sm:-mt-16 w-auto object-contain"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-400 gap-4">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-sm text-neutral-400 gap-4">
           <p>© 2026 Fundación Amazonía Productiva. Todos los derechos reservados.</p>
           <p>Ecuador ONG</p>
         </div>

@@ -283,7 +283,7 @@ const projectsList: ProjectItem[] = [
     tag: "Conservación Insular",
     description: "Inmersión en limpieza de playas, monitoreo de especies nativas y educación ambiental con comunidades locales.",
     ctaText: "Postular al Voluntariado",
-    ctaLink: "#contacto",
+    ctaLink: "/voluntariado",
     bgPhoto: mapaExperienciasImg,
     lng: -90.31,
     lat: -0.74,
@@ -297,11 +297,26 @@ const projectsList: ProjectItem[] = [
     tag: "Agroecología Comunitaria",
     description: "Convivencia directa en huertos agroforestales, bioconstrucción y proyectos de soberanía hídrica.",
     ctaText: "Unirme a la Brigada",
-    ctaLink: "#contacto",
+    ctaLink: "/voluntariado",
     bgPhoto: mapaExperienciasImg,
     lng: -79.45,
     lat: -4.5,
     pin: { x: 45, y: 84, label: "San Antonio de las Aradas" }
+  },
+  {
+    id: "loma-delgada",
+    name: "Proyecto Loma Delgada",
+    category: "proyectos",
+    themeCategory: "conservacion",
+    place: "Loma Delgada / Amazonía",
+    tag: "Reseña y enlace al sitio externo de donaciones",
+    description: "Iniciativa de conservación territorial en Loma Delgada. Consulta la reseña del proyecto y su portal externo de donaciones y detalles.",
+    ctaText: "Ir a Donaciones y Detalles",
+    ctaLink: "#contacto",
+    bgPhoto: "/imagenes/Paisajes%20FAP/20230824_142358.webp",
+    lng: -77.15,
+    lat: -1.72,
+    pin: { x: 69, y: 50, label: "Loma Delgada" }
   },
   {
     id: "napo",
@@ -321,21 +336,6 @@ const projectsList: ProjectItem[] = [
       { lng: -90.4, lat: -0.64 },
     ],
     pin: { x: 67, y: 35, label: "Adopta un Árbol" }
-  },
-  {
-    id: "loma-delgada",
-    name: "Proyecto Loma Delgada",
-    category: "proyectos",
-    themeCategory: "conservacion",
-    place: "Loma Delgada / Amazonía",
-    tag: "Reseña y enlace al sitio externo de donaciones",
-    description: "Iniciativa de conservación territorial en Loma Delgada. Consulta la reseña del proyecto y su portal externo de donaciones y detalles.",
-    ctaText: "Ir a Donaciones y Detalles",
-    ctaLink: "#contacto",
-    bgPhoto: "/imagenes/Paisajes%20FAP/20230824_142358.webp",
-    lng: -77.15,
-    lat: -1.72,
-    pin: { x: 69, y: 50, label: "Loma Delgada" }
   },
   {
     id: "abejas-purunuma",
@@ -462,7 +462,7 @@ const allianceLogos = [
   },
   {
     alt: "Premios Verdes",
-    src: "/imagenes/logos/PV1-clear-bw.png",
+    src: "/imagenes/logos/PV1-clear.png",
     box: "h-[152px] w-[220px] sm:h-[168px] sm:w-[240px]",
     img: "h-full w-full scale-[1.15]",
   },
@@ -622,7 +622,9 @@ export default function Page() {
   const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [galleryTick, setGalleryTick] = useState(0);
   const [heroStatIndex, setHeroStatIndex] = useState(0);
-  const [mapaCurtain, setMapaCurtain] = useState(false);
+  const [activeTeamIndex, setActiveTeamIndex] = useState(0);
+  const [isTeamPaused, setIsTeamPaused] = useState(false);
+  const [mapaWaveKey, setMapaWaveKey] = useState(0);
   const mapaCurtainTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mapaSectionRef = useRef<HTMLElement>(null);
   const mapaParallaxImgRef = useRef<HTMLDivElement>(null);
@@ -630,18 +632,14 @@ export default function Page() {
   const switchMapaCategory = (cat: "proyectos" | "experiencias" | "empresas") => {
     if (cat === selectedCategory) return;
     if (mapaCurtainTimerRef.current) clearTimeout(mapaCurtainTimerRef.current);
-    setMapaCurtain(true);
-    mapaCurtainTimerRef.current = setTimeout(() => {
-      setSelectedCategory(cat);
-      setSelectedThemeFilter("all");
-      setMapSelectedProjectId(null);
-      setIsProyectosPaused(false);
-      setActiveProjectId("");
-      setAutoCycleMap(cat === "proyectos");
-      setThemeDropdownOpen(false);
-      // Suelta la cortina tras el cambio de contenido
-      mapaCurtainTimerRef.current = setTimeout(() => setMapaCurtain(false), 40);
-    }, 420);
+    setSelectedCategory(cat);
+    setSelectedThemeFilter("all");
+    setMapSelectedProjectId(null);
+    setIsProyectosPaused(false);
+    setActiveProjectId("");
+    setAutoCycleMap(cat === "proyectos");
+    setThemeDropdownOpen(false);
+    setMapaWaveKey((k) => k + 1);
   };
 
   const heroStats = [
@@ -673,6 +671,18 @@ export default function Page() {
     }, 3800);
     return () => clearInterval(statTimer);
   }, []);
+
+  useEffect(() => {
+    if (isTeamPaused) return;
+    const zigZagOrder = [0, 4, 1, 5, 2, 6, 3];
+    const teamTimer = setInterval(() => {
+      setActiveTeamIndex((prev) => {
+        const pos = zigZagOrder.indexOf(prev);
+        return zigZagOrder[(pos + 1) % zigZagOrder.length];
+      });
+    }, 3200);
+    return () => clearInterval(teamTimer);
+  }, [isTeamPaused]);
 
   useEffect(() => {
     return () => {
@@ -867,9 +877,10 @@ export default function Page() {
     },
   };
   const isExperienciasBg = selectedCategory === "experiencias";
+  const isEmpresasBg = selectedCategory === "empresas";
   const activeCutoutBg = isExperienciasBg
     ? {
-        src: "/imagenes/imagenesSF/recorte_diagonal_organico3.png?v=2",
+        src: "/imagenes/imagenesSF/nanobanana-4d193655-cf21-4cdd-a44c-1e6457fd19ac-1798642158528.png",
         alt: "Voluntariado en territorio",
         // Anclada abajo; no supera el alto de la sección (overflow del contenedor la corta)
         restOffsetY: 0,
@@ -877,10 +888,11 @@ export default function Page() {
         // Más ancha y alta hasta ~centro-derecha; el excedente se corta abajo (overflow)
         objectClass: "object-contain object-left-bottom origin-bottom-left",
         frameClass:
-          "absolute left-0 bottom-[-100px] w-[148%] max-w-none h-[128%] will-change-transform select-none",
+          "absolute left-0 bottom-[-155px] w-[160%] max-w-none h-[192%] will-change-transform select-none",
       }
     : (() => {
-        const base = cutoutBgByProjectId[mapSelectedProjectId || activeProjectId] ?? null;
+        const fallbackId = selectedCategory === "proyectos" ? "loma-delgada" : "";
+        const base = cutoutBgByProjectId[mapSelectedProjectId || activeProjectId || fallbackId] ?? null;
         return base
           ? {
               ...base,
@@ -891,8 +903,8 @@ export default function Page() {
           : null;
       })();
   const isCutoutBg = activeCutoutBg !== null;
-  // Foto de fondo → texto blanco; en Vive la Experiencia → verde bosque (marfil)
-  const isDarkMapaText = hasDarkPhotoBg && !isExperienciasBg;
+  // Foto de fondo → texto blanco; en Vive la Experiencia y Soluciones para Empresas → verde bosque (marfil)
+  const isDarkMapaText = hasDarkPhotoBg && !isExperienciasBg && !isEmpresasBg;
 
   useEffect(() => {
     if (!activeCutoutBg) return;
@@ -932,11 +944,11 @@ export default function Page() {
   }, [activeCutoutBg, isExperienciasBg]);
   const activeBgPhoto =
     selectedCategory === "proyectos" && !mapSelectedProjectId
-      ? "/imagenes/Paisajes%20FAP/20230825_153557.webp"
+      ? "/imagenes/Paisajes%20FAP/20230824_142358.webp"
       : currentProject?.bgPhoto ||
         (selectedCategory === "empresas"
           ? mapaEmpresasImg
-          : "/imagenes/Paisajes%20FAP/20230825_153557.webp");
+          : "/imagenes/Paisajes%20FAP/20230824_142358.webp");
 
   return (
     <main
@@ -952,15 +964,21 @@ export default function Page() {
       {/* ============================================================== */}
       {/* 1. SECCIÓN HERO / PORTADA (VIDEO DE FONDO, TEXTO A LA IZQUIERDA, CIFRA EN LA ESQUINA) */}
       {/* ============================================================== */}
-      <section className="relative min-h-[92vh] flex items-center px-6 sm:px-12 lg:px-16 pt-28 pb-16 bg-[#0c0e0b] text-white overflow-hidden">
+      <section className="relative min-h-screen flex items-end px-6 sm:px-12 lg:px-16 pt-28 pb-10 sm:pb-12 bg-[#0c0e0b] text-white overflow-hidden">
         
-        {/* Imagen de portada a pantalla completa (lista para reemplazar por video de portada cuando esté disponible) */}
+        {/* Video de portada a pantalla completa */}
         <div className="absolute inset-0 z-0">
-          <img
-            src="/imagenes/Paisajes%20FAP/_DSC2678.webp"
-            alt="Equipo de Fundación Amazonía Productiva en territorio"
-            className="w-full h-full object-cover object-[center_68%] contrast-[1.03] saturate-[1.04]"
-          />
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            poster="/imagenes/Paisajes%20FAP/_DSC2678.webp"
+            className="w-full h-full object-cover object-center contrast-[1.03] saturate-[1.04]"
+          >
+            <source src="/videos/Home%20Video%20FAP.mp4" type="video/mp4" />
+          </video>
           {/* Overlay sutil y tenue (solo suaviza el lado izquierdo para leer el título sin oscurecer el paisaje) */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/15 to-transparent" />
         </div>
@@ -973,7 +991,7 @@ export default function Page() {
               <span className="animate-line-reveal">Territorios vivos,</span>
             </span>
             <span className="block overflow-hidden pb-2">
-              <span className="animate-line-reveal-delay-1 text-[#B7D84B]">futuro compartido.</span>
+              <span className="animate-line-reveal-delay-1 text-[#B7D84B]">futuro compartido</span>
             </span>
           </h1>
 
@@ -1136,11 +1154,14 @@ export default function Page() {
         
         {/* Fondo full width: foto normal o aula recortada con parallax al scroll para Apadrina un Niño */}
         <div
+          key={`bg-${selectedCategory}-${mapaWaveKey}`}
           className={`absolute inset-0 z-0 pointer-events-none w-full h-full overflow-hidden transition-opacity duration-700 ease-out ${
             hasDarkPhotoBg ? "opacity-100" : "opacity-0"
-          }`}
+          } ${mapaWaveKey > 0 ? "animate-radial-reveal" : ""}`}
         >
-          {activeCutoutBg ? (
+          {isEmpresasBg ? (
+            <div className="absolute inset-0 bg-[#F7F2E6]" />
+          ) : activeCutoutBg ? (
             <div className="absolute inset-0 bg-[#F7F2E6]">
               <div
                 ref={mapaParallaxImgRef}
@@ -1157,12 +1178,28 @@ export default function Page() {
                     : undefined
                 }
               >
-                <img
-                  key={activeCutoutBg.src}
-                  src={activeCutoutBg.src}
-                  alt={activeCutoutBg.alt}
-                  className={`w-full h-full animate-crossfade ${activeCutoutBg.objectClass}`}
-                />
+                {isExperienciasBg ? (
+                  <div className="relative h-full aspect-square">
+                    <img
+                      key={activeCutoutBg.src}
+                      src={activeCutoutBg.src}
+                      alt={activeCutoutBg.alt}
+                      className="w-full h-full object-contain animate-crossfade"
+                    />
+                    <img
+                      src="/imagenes/imagenesSF/nanobanana-35a1c581-b587-49f7-ac56-6730aa425027-1798643405959.png"
+                      alt="Voluntaria en territorio"
+                      className="pointer-events-none absolute left-[16.8%] top-[43.3%] w-[57.2%] h-[57.2%] object-contain animate-crossfade"
+                    />
+                  </div>
+                ) : (
+                  <img
+                    key={activeCutoutBg.src}
+                    src={activeCutoutBg.src}
+                    alt={activeCutoutBg.alt}
+                    className={`w-full h-full animate-crossfade ${activeCutoutBg.objectClass}`}
+                  />
+                )}
                 {/* Blur solo sobre píxeles de la imagen (experiencias ya trae desenfoque en la foto) */}
                 {!isExperienciasBg && (
                   <div
@@ -1192,12 +1229,6 @@ export default function Page() {
               />
             </div>
           )}
-          {/* Cortina marfil: se dispara al cambiar entre las 3 viñetas (ida y vuelta) */}
-          <div
-            className={`absolute inset-0 z-[5] bg-gradient-to-l from-[#F7F2E6] via-[#F7F2E6] to-[#F7F2E6]/90 transition-all duration-500 ease-out ${
-              mapaCurtain ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
-            }`}
-          />
         </div>
 
         <div className="relative z-10 w-full">
@@ -1228,7 +1259,12 @@ export default function Page() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
+          <div
+            key={`content-${selectedCategory}-${mapaWaveKey}`}
+            className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center ${
+              mapaWaveKey > 0 ? "animate-radial-reveal" : ""
+            }`}
+          >
             
             {/* LADO IZQUIERDO: MAPA TOPOGRÁFICO O IMAGEN DE VOLUNTARIADO EN "VIVE LA EXPERIENCIA" */}
             <div className="lg:col-span-7 relative flex flex-col items-start justify-center lg:pl-[70px] lg:-mt-10">
@@ -1239,6 +1275,121 @@ export default function Page() {
                   aria-hidden
                 >
                   <div className="relative mx-auto aspect-[1.04/1] w-full" />
+                </div>
+              ) : selectedCategory === "empresas" ? (
+                <div className="relative mx-auto lg:mx-0 lg:ml-10 w-[calc(100%-50px)] max-w-[820px] lg:aspect-[1.04/1] flex items-center select-none">
+                  <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+                    {[
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/12.png",
+                        alt: "Equality in Tourism International",
+                        title: "Equality in Tourism",
+                        description:
+                          "Certificación internacional que reconoce la equidad de género y el liderazgo de las mujeres en el turismo sostenible.",
+                        backBg: "bg-[#e5efe3]",
+                        imgClass: "h-full w-full object-contain",
+                      },
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/14.png",
+                        alt: "Tripadvisor Travelers' Choice Awards 2024",
+                        title: "Travelers' Choice 2024",
+                        description:
+                          "Distinción de Tripadvisor al ubicarse entre el 10% de las experiencias mejor valoradas a nivel mundial.",
+                        backBg: "bg-[#d9efe7]",
+                        imgClass: "h-full w-full object-contain scale-[1.9]",
+                      },
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/TourCert-Qualified%20LOGO.png",
+                        alt: "TourCert Qualified",
+                        title: "TourCert Qualified",
+                        description:
+                          "Acreditación internacional en responsabilidad social empresarial y turismo sostenible certificado.",
+                        backBg: "bg-[#f4e7e4]",
+                        imgClass: "h-full w-full object-contain scale-[1.08]",
+                      },
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/south-americas-leading-green-tour-operator-2026-winner-shield-256.png",
+                        alt: "South America's Leading Green Tour Operator 2026",
+                        title: "World Travel Awards 2026",
+                        description:
+                          "Ganador como Operador Turístico Verde Líder de Sudamérica por su impacto positivo y conservación.",
+                        backBg: "bg-[#f6ecd4]",
+                        imgClass: "h-full w-full object-contain",
+                      },
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/Queer%20Destinations%202025-2026%20LOGO.png",
+                        alt: "Queer Destinations 2025-2026",
+                        title: "Queer Destinations",
+                        description:
+                          "Certificación que acredita espacios seguros, inclusivos y libres de discriminación para la comunidad LGBTQ+.",
+                        backBg: "bg-[#eae7e0]",
+                        imgClass: "h-full w-full object-contain scale-[1.05]",
+                      },
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/13.png",
+                        alt: "Travelife Certified",
+                        title: "Travelife Certified",
+                        description:
+                          "Máximo reconocimiento en sostenibilidad turística por gestión ambiental, social y operación responsable.",
+                        backBg: "bg-[#f5ebd6]",
+                        imgClass: "h-full w-full object-contain scale-[1.12]",
+                      },
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/16.png",
+                        alt: "Calidad Turística Distintivo Q",
+                        title: "Distintivo Q",
+                        description:
+                          "Sello de Calidad Turística que avala altos estándares de servicio, seguridad y mejora continua.",
+                        backBg: "bg-[#dcedee]",
+                        imgClass: "h-full w-full object-contain scale-[1.8]",
+                      },
+                      {
+                        src: "/imagenes/logos/Logos%20Asesoria%20en%20Sostenibilidad/15.png",
+                        alt: "Tripadvisor Travelers' Choice Awards 2025",
+                        title: "Travelers' Choice 2025",
+                        description:
+                          "Reconocimiento consecutivo basado en reseñas sobresalientes de viajeros por calidad y compromiso sostenible.",
+                        backBg: "bg-[#d9efe7]",
+                        imgClass: "h-full w-full object-contain scale-[1.9]",
+                      },
+                    ].map((logo) => (
+                      <div
+                        key={logo.src}
+                        className="relative h-44 sm:h-52 lg:h-60 flex items-center justify-center p-1.5"
+                      >
+                        <div
+                          tabIndex={0}
+                          className="group relative w-full h-full flex items-center justify-center outline-none cursor-pointer"
+                        >
+                          {/* Tarjeta trasera: asoma en reposo y pasa al frente con la descripción al hacer hover */}
+                          <div
+                            className={`absolute inset-0 translate-x-1.5 translate-y-1.5 ${logo.backBg} border border-[#142b1f]/45 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:z-20 group-hover:border-[#142b1f]/75 group-focus-within:translate-x-0 group-focus-within:translate-y-0 group-focus-within:z-20 flex flex-col justify-center p-3 sm:p-3.5`}
+                          >
+                            <div className="opacity-0 translate-y-1 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0">
+                              <span className="block text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[#142b1f]/65 mb-1">
+                                Certificación
+                              </span>
+                              <h4 className="text-xs sm:text-sm font-semibold text-[#142b1f] leading-tight mb-1.5">
+                                {logo.title}
+                              </h4>
+                              <p className="text-[11px] sm:text-xs text-[#142b1f]/85 leading-snug">
+                                {logo.description}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Tarjeta frontal con el logo */}
+                          <div className="relative z-10 w-full h-full bg-white border border-[#142b1f]/70 flex items-center justify-center p-2 transition-all duration-300 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover:opacity-0 group-focus-within:-translate-x-1 group-focus-within:-translate-y-1 group-focus-within:opacity-0 overflow-hidden">
+                            <img
+                              src={logo.src}
+                              alt={logo.alt}
+                              className={`${logo.imgClass} mix-blend-multiply`}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <EcuadorMap
@@ -1267,7 +1418,7 @@ export default function Page() {
             </div>
 
             {/* LADO DERECHO: DISEÑO FINO Y FORMAL (CENTRADO ENTRE EL MAPA Y EL BORDE DERECHO) */}
-            <div className={`lg:col-span-5 space-y-5 ${mapSelectedProjectId ? "lg:self-end lg:pb-24 lg:pl-12 lg:pr-8" : isExperienciasBg ? "lg:pl-[130px] lg:pr-12 xl:pr-16" : "lg:pl-0 lg:pr-12 xl:pr-16"} ${isDarkMapaText ? "drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]" : ""}`}>
+            <div className={`lg:col-span-5 space-y-5 ${mapSelectedProjectId ? "lg:self-end lg:pb-24 lg:pl-12 lg:pr-8" : isExperienciasBg ? "lg:pl-[70px] lg:pr-12 xl:pr-16" : "lg:pl-0 lg:pr-12 xl:pr-16"} ${isDarkMapaText ? "drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]" : ""}`}>
               
               {/* ENCABEZADO (se oculta en vista de punto seleccionado para dejar solo la ficha limpia abajo) */}
               {!mapSelectedProjectId && (
@@ -1629,7 +1780,7 @@ export default function Page() {
       {/* ============================================================== */}
       {/* 7. NUESTRO EQUIPO (DISEÑO EDITORIAL AMPLIO Y LARGO) */}
       {/* ============================================================== */}
-      <section id="equipo" className="pt-10 sm:pt-12 pb-24 px-6 sm:px-10 lg:px-14 w-full max-w-[1680px] mx-auto">
+      <section id="equipo" className="pt-10 sm:pt-12 pb-24 px-2 sm:px-6 lg:px-8 w-full max-w-[1800px] mx-auto">
         <div className="max-w-2xl mb-14">
           <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#2E6B3F] mb-2">
             <span className="w-2 h-2 rounded-full bg-[#2E6B3F]" />
@@ -1640,58 +1791,110 @@ export default function Page() {
           </h2>
         </div>
 
-        {/* Personas del equipo: retratos circulares (~mitad del tamaño anterior) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
-          {[
+        {/* Personas del equipo: 4 arriba y 3 intercalados en zig-zag abajo */}
+        {(() => {
+          const teamMembers = [
             {
-              name: "Dra. Elena Santillán",
-              role: "Dirección Ejecutiva",
-              bio: "Lidera la estrategia territorial y las alianzas institucionales de conservación en la Amazonía y Galápagos.",
-              img: storyImage
+              name: "Patricio Naranjo",
+              role: "Presidente",
+              bio: "Lidera la visión institucional, la gobernanza y la representación estratégica de Fundación Amazonía Productiva.",
+              img: "/imagenes/Directorio/Patricio.png",
             },
             {
-              name: "Ing. Carlos Grefa",
-              role: "Coordinación de Territorio",
-              bio: "Acompaña directamente a las comunidades kichwas y proyectos agroforestales sostenibles en campo.",
-              img: heroImage
+              name: "Flor María Gaona",
+              role: "Directora Ejecutiva",
+              bio: "Dirige la gestión general, las alianzas y el cumplimiento de los programas territoriales de la fundación.",
+              img: "/imagenes/Directorio/Flor.png",
             },
             {
-              name: "Sofía Alvarado",
-              role: "Responsable de Voluntariado",
-              bio: "Coordina brigadas de reforestación, educación ambiental y experiencias vivenciales de viajeros.",
-              img: communityImage
+              name: "Frank Alte",
+              role: "Primer Vocal",
+              bio: "Acompaña la toma de decisiones estratégicas y el fortalecimiento institucional del directorio.",
+              img: "/imagenes/Directorio/Frank.png",
             },
             {
-              name: "Mateo Jaramillo",
-              role: "Alianzas & Sostenibilidad",
-              bio: "Impulsa programas corporativos de Carbon Offset y comercio justo junto al sector privado.",
-              img: seedlingPhotoImage
-            }
-          ].map((member) => (
-            <div
-              key={member.name}
-              className="group flex flex-col items-center text-center cursor-default"
-            >
-              <div className="w-40 h-40 sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-full overflow-hidden bg-neutral-900 shadow-md mb-4">
-                <img
-                  src={getImageSrc(member.img)}
-                  alt={member.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
+              name: "Karen Gudiño",
+              role: "Gerente de Proyecto",
+              bio: "Coordina la planificación, ejecución y seguimiento de los proyectos en territorio.",
+              img: "/imagenes/Directorio/Karen.png",
+            },
+            {
+              name: "María Paula Erazo",
+              role: "Gestora de Proyecto",
+              bio: "Gestiona actividades en campo, articulación comunitaria y soporte operativo de las iniciativas.",
+              img: "/imagenes/Directorio/Pau.png",
+            },
+            {
+              name: "Elmer Romero",
+              role: "Desarrollo en IT",
+              bio: "Impulsa las soluciones tecnológicas, plataformas digitales y herramientas de seguimiento de impacto.",
+              img: "/imagenes/Directorio/Elmer.png",
+            },
+            {
+              name: "Fabricio Ramos",
+              role: "Especialista en Comunicación",
+              bio: "Comunica el impacto territorial, las historias de campo y las campañas de vinculación de FAP.",
+              img: "/imagenes/Directorio/Fabricio.png",
+            },
+          ];
 
-              <h4 className="font-extrabold text-lg leading-snug tracking-tight text-[#142b1f]">
-                {member.name}
-              </h4>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2E6B3F] mt-0.5">
-                {member.role}
-              </p>
-              <p className="text-xs text-[#3b473f] leading-relaxed pt-2 mt-2 border-t border-[#142b1f]/15 max-w-[240px] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                {member.bio}
-              </p>
+          const renderMember = (member: (typeof teamMembers)[number], idx: number, extraClass = "") => {
+            const isBioOpen = activeTeamIndex === idx;
+            return (
+              <div
+                key={member.name}
+                onMouseEnter={() => {
+                  setIsTeamPaused(true);
+                  setActiveTeamIndex(idx);
+                }}
+                onClick={() => {
+                  setIsTeamPaused(true);
+                  setActiveTeamIndex(idx);
+                }}
+                className={`group flex flex-col items-center text-center cursor-default ${extraClass}`}
+              >
+                <div className="w-44 h-44 sm:w-48 sm:h-48 lg:w-56 lg:h-56 rounded-full overflow-hidden mb-3">
+                  <img
+                    src={member.img}
+                    alt={member.name}
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+
+                <h4 className="font-extrabold text-lg leading-snug tracking-tight text-[#142b1f]">
+                  {member.name}
+                </h4>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#2E6B3F] mt-0.5">
+                  {member.role}
+                </p>
+                <p
+                  className={`text-xs text-[#3b473f] leading-relaxed pt-2 mt-2 border-t border-[#142b1f]/15 max-w-[240px] transition-opacity duration-500 ${
+                    isBioOpen ? "opacity-100" : "opacity-0"
+                  }`}
+                >
+                  {member.bio}
+                </p>
+              </div>
+            );
+          };
+
+          const bottomSpanClasses = [
+            "md:col-start-2 md:col-span-2",
+            "md:col-start-4 md:col-span-2",
+            "md:col-start-6 md:col-span-2",
+          ];
+
+          return (
+            <div onMouseLeave={() => setIsTeamPaused(false)}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-14 lg:gap-24 xl:gap-32">
+                {teamMembers.slice(0, 4).map((member, idx) => renderMember(member, idx))}
+              </div>
+              <div className="mt-2 md:-mt-12 lg:-mt-16 grid grid-cols-1 sm:grid-cols-3 md:grid-cols-8 gap-14 lg:gap-24 xl:gap-32">
+                {teamMembers.slice(4, 7).map((member, idx) => renderMember(member, idx + 4, bottomSpanClasses[idx]))}
+              </div>
             </div>
-          ))}
-        </div>
+          );
+        })()}
 
       </section>
 

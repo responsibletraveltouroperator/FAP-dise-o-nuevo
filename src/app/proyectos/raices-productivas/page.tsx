@@ -212,49 +212,52 @@ const allTimelineMilestones: {
   img: string | { src: string };
 }[] = [
   {
-    id: "puce",
-    year: 2024,
-    date: "Hito académico y campo",
-    title: "Jornadas de siembra\njunto a la PUCE",
-    summary: "Estudiantes y voluntarios aplicaron Hidrokeeper y levantaron el registro técnico en territorio.",
+    id: "pichincha-loja-cafe-2025",
+    year: 2025,
+    date: "2025 · Reforestación",
+    title: "Zonas de Pichincha y Loja\nreforestadas / 200 plantas de café",
+    summary: "Zonas de Pichincha y Loja reforestadas junto con la donación de 200 plantas de café.",
     details: [
-      "Estudiantes y docentes de la PUCE se sumaron a jornadas de siembra en fincas de Loja afectadas por tala e incendios.",
-      "En cada plántula se aplicó Hidrokeeper, un retenedor de agua que ayuda a que el árbol sobreviva los meses secos.",
-      "El equipo levantó el registro técnico en territorio: más de 450 plántulas quedaron con especie, ubicación y estado.",
+      "Durante 2025 se intervinieron zonas prioritarias de Pichincha y Loja con jornadas de reforestación.",
+      "Se realizó la donación de 200 plantas de café para fortalecer sistemas agroforestales locales.",
+      "Cada acción quedó articulada con las familias y fincas participantes en territorio.",
     ],
-    metric: "+450 plántulas",
+    metric: "200 plantas de café",
     zoneId: "loja-fincas",
-    pins: cluster("puce", -79.4, -4.25, 5, 0.22),
-    img: accionPuce,
-  },
-  {
-    id: "vivero",
-    year: 2024,
-    date: "Vivero escolar",
-    title: "Invernadero escolar\nen Loja",
-    summary: "Con la U.E. Miguel Antoliano Salinas Jaramillo producimos la planta que sale a fincas afectadas.",
-    details: [
-      "Junto a la U.E. Lic. Miguel Antoliano Salinas Jaramillo levantamos un vivero e invernadero dentro de la escuela.",
-      "Ahí se produce la planta nativa que luego se siembra en las fincas afectadas de la zona.",
-      "Los estudiantes participan en talleres de cuidado y siembra, así la restauración también se vuelve aprendizaje.",
+    pins: [
+      ...cluster("2025-loja", -79.4, -4.25, 5, 0.22),
+      ...cluster("2025-pichincha", -78.47, -0.18, 4, 0.16),
     ],
-    metric: "Loja",
-    zoneId: "loja-fincas",
-    pins: cluster("vivero", -79.32, -4.18, 4, 0.14),
     img: accionVivero,
   },
   {
-    id: "mil-arboles",
+    id: "alianzas-2025",
     year: 2025,
-    date: "Hito territorial",
-    title: "Más de mil árboles\ngeorreferenciados",
-    summary: "Cada árbol adoptado queda con foto, coordenada y cuidado a 5 años en las zonas marcadas.",
+    date: "2025 · Alianzas",
+    title: "Trabajo con 9\norganizaciones aliadas",
+    summary: "Articulación territorial junto a 9 organizaciones aliadas para ampliar el impacto de siembra.",
     details: [
-      "Superamos los mil árboles sembrados entre Loja, Pichincha y Galápagos.",
-      "Cada árbol queda georreferenciado: tiene foto, coordenada y aparece en el mapa de la web.",
-      "El cuidado está asegurado por 5 años, con seguimiento técnico en cada zona marcada.",
+      "En 2025 consolidamos el trabajo colaborativo junto a 9 organizaciones aliadas.",
+      "Sumamos esfuerzos técnicos, logísticos y comunitarios en las distintas zonas de acción.",
+      "Esta red permitió multiplicar jornadas de restauración y seguimiento en campo.",
     ],
-    metric: "1.000+ árboles",
+    metric: "9 organizaciones aliadas",
+    zoneId: "pichincha-zonas",
+    pins: cluster("alianzas-2025", -78.47, -0.18, 5, 0.18),
+    img: accionPichincha1,
+  },
+  {
+    id: "arboles-2025",
+    year: 2025,
+    date: "2025 · Cierre anual",
+    title: "2854 árboles plantados\nen el año",
+    summary: "Cerramos el 2025 con 2.854 árboles plantados en territorio gracias al apoyo comunitario.",
+    details: [
+      "A lo largo de 2025 se alcanzaron 2.854 árboles plantados en nuestras zonas de restauración.",
+      "Cada jornada contó con acompañamiento técnico para asegurar la adaptación de las especies.",
+      "Las siembras fortalecen corredores ecológicos y recuperación de suelos en Ecuador.",
+    ],
+    metric: "2.854 árboles",
     zoneId: "",
     pins: [
       ...cluster("mil-loja", -79.4, -4.25, 7, 0.32),
@@ -264,38 +267,54 @@ const allTimelineMilestones: {
     img: accionMilArboles,
   },
   {
-    id: "scalesia",
-    year: 2025,
-    date: "Santa Cruz",
-    title: "Siembra de Scalesia\nen Galápagos",
-    summary: "En Galápagos el viajero planta su propio árbol dentro del perímetro de restauración.",
+    id: "memorias-2026",
+    year: 2026,
+    date: "2026 · Adopciones",
+    title: "Árboles destinados a nacimientos,\ncumpleaños y memorias",
+    summary: "Árboles dedicados a celebrar nacimientos, cumpleaños y mantener vivas memorias significativas.",
     details: [
-      "En Santa Cruz, Galápagos, trabajamos en el control de especies invasoras que desplazan a la flora nativa.",
-      "En su lugar sembramos Scalesia, un árbol endémico clave para el ecosistema de las islas.",
-      "El viajero planta su propio árbol dentro del perímetro de restauración y vive la siembra en primera persona.",
+      "En 2026 impulsamos adopciones simbólicas dedicadas a nacimientos, cumpleaños y memorias.",
+      "Cada árbol representa un homenaje vivo que contribuye directamente a la restauración.",
+      "Las personas reciben el respaldo de su aporte vinculado a un árbol real en territorio.",
     ],
-    metric: "Galápagos",
+    metric: "Nacimientos y memorias",
     zoneId: "galapagos",
-    pins: cluster("scalesia", -90.35, -0.64, 6, 0.1),
-    img: accionScalesia,
+    pins: cluster("memorias-2026", -90.35, -0.64, 6, 0.1),
+    img: accionViajeros,
   },
   {
-    id: "carbon-offset",
+    id: "vivero-raiz-segura-2026",
     year: 2026,
-    date: "Reporte de impacto",
-    title: "Reportes verificados\nde Carbon Offset",
-    summary: "Alianzas con Responsible Travel, Kimkim y empresas locales para compensar huella.",
+    date: "2026 · Vivero",
+    title: "Trabajo junto a un nuevo\nvivero “Raíz Segura”",
+    summary: "Alianza y trabajo conjunto con el nuevo vivero “Raíz Segura” para producción de plántulas.",
     details: [
-      "Con Responsible Travel, Kimkim y empresas locales convertimos la huella de carbono en siembra real.",
-      "Cada aporte se traduce en árboles en Loja, Pichincha o Galápagos, con su registro en territorio.",
-      "Los reportes de impacto muestran el avance verificado: 416.6 toneladas de CO₂ como referencia.",
+      "Iniciamos trabajo junto al nuevo vivero “Raíz Segura” para fortalecer la producción vegetal.",
+      "El vivero abastece plántulas adaptadas a las condiciones locales de cada zona de siembra.",
+      "Asegura continuidad y calidad en la preparación de material nativo para nuevas jornadas.",
     ],
-    metric: "416.6 ton CO₂ ref.",
+    metric: "Vivero Raíz Segura",
+    zoneId: "loja-fincas",
+    pins: cluster("raiz-segura", -79.32, -4.18, 5, 0.14),
+    img: accionLoja1,
+  },
+  {
+    id: "arboles-2026",
+    year: 2026,
+    date: "2026 · Avance anual",
+    title: "955 árboles plantados\nen el año",
+    summary: "En 2026 sumamos 955 árboles plantados en territorio con seguimiento técnico continuo.",
+    details: [
+      "Durante 2026 se han plantado 955 árboles en las zonas activas de restauración.",
+      "Cada árbol continúa integrado al monitoreo técnico y cuidado comunitario.",
+      "Seguimos sumando nuevas hectáreas recuperadas junto a adoptantes y aliados.",
+    ],
+    metric: "955 árboles",
     zoneId: "",
     pins: [
-      { id: "off-loja", lng: -79.4, lat: -4.25 },
-      { id: "off-pichincha", lng: -78.47, lat: -0.18 },
-      { id: "off-galapagos", lng: -90.35, lat: -0.64 },
+      { id: "2026-loja", lng: -79.4, lat: -4.25 },
+      { id: "2026-pichincha", lng: -78.47, lat: -0.18 },
+      { id: "2026-galapagos", lng: -90.35, lat: -0.64 },
     ],
     img: accionOffset,
   },
@@ -992,6 +1011,8 @@ export default function RaicesProductivasPage() {
   const [lastExpandedHito, setLastExpandedHito] = useState<string | null>(null);
   const [timelinePaused, setTimelinePaused] = useState(false);
   const [dragDeltaX, setDragDeltaX] = useState(0);
+  const [freeScrollPx, setFreeScrollPx] = useState<number | null>(null);
+  const dragStartScrollPxRef = useRef(0);
   const [isDraggingTimeline, setIsDraggingTimeline] = useState(false);
   const [activeModalidad, setActiveModalidad] = useState<ModalidadId>("b2c");
   const [modalidadCurtain, setModalidadCurtain] = useState(false);
@@ -1078,28 +1099,41 @@ export default function RaicesProductivasPage() {
     };
   };
 
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelHitoAnimations = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    [hitoImgWrapRef, hitoBgRef, hitoContentRef, hitoCloseRef].forEach((ref) =>
+      ref.current?.getAnimations().forEach((animation) => animation.cancel()),
+    );
+  };
+
   useLayoutEffect(() => {
     if (!expandedHito || closingHito) return;
+    cancelHitoAnimations();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const from = hitoFlipFrame(expandedHito);
     const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
     if (from) {
       hitoImgWrapRef.current?.animate(
         [from, { transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0px 0px 0px)" }],
-        { duration: 750, easing: ease, fill: "backwards" },
+        { duration: 360, easing: ease, fill: "backwards" },
       );
     }
     hitoBgRef.current?.animate(
-      [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "scale(1)" }],
-      { duration: 650, delay: 120, easing: ease, fill: "backwards" },
+      [{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "scale(1)" }],
+      { duration: 300, delay: 30, easing: ease, fill: "backwards" },
     );
     hitoContentRef.current?.animate(
-      [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(0)" }],
-      { duration: 600, delay: 320, easing: ease, fill: "backwards" },
+      [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 280, delay: 90, easing: ease, fill: "backwards" },
     );
     hitoCloseRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 400,
-      delay: 450,
+      duration: 200,
+      delay: 120,
       fill: "backwards",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1111,35 +1145,38 @@ export default function RaicesProductivasPage() {
       setExpandedHito(null);
       return;
     }
+    const wrapEl = hitoImgWrapRef.current;
+    const currentTransform = wrapEl ? getComputedStyle(wrapEl).transform : "none";
+    const currentClip = wrapEl ? getComputedStyle(wrapEl).clipPath : "none";
+    const startTransform = currentTransform && currentTransform !== "none" ? currentTransform : "translate(0px, 0px) scale(1)";
+    const startClip = currentClip && currentClip !== "none" ? currentClip : "inset(0px 0px 0px 0px)";
+
+    cancelHitoAnimations();
     setClosingHito(true);
-    const ease = "cubic-bezier(0.55, 0, 0.1, 1)";
+    const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
     hitoContentRef.current?.animate(
-      [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(10px)" }],
-      { duration: 260, easing: "ease-in", fill: "forwards" },
+      [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(8px)" }],
+      { duration: 150, easing: "ease-in", fill: "forwards" },
     );
-    hitoCloseRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+    hitoCloseRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" });
     hitoBgRef.current?.animate(
-      [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.97)" }],
-      { duration: 480, delay: 80, easing: ease, fill: "forwards" },
+      [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.98)" }],
+      { duration: 240, easing: ease, fill: "forwards" },
     );
     const to = hitoFlipFrame(expandedHito);
-    const flight = to
-      ? hitoImgWrapRef.current?.animate(
-          [{ transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0px 0px 0px)" }, to],
-          { duration: 650, delay: 60, easing: ease, fill: "forwards" },
-        )
-      : hitoImgWrapRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
-    const finish = () => {
+    if (to && wrapEl) {
+      wrapEl.animate(
+        [{ transform: startTransform, clipPath: startClip }, to],
+        { duration: 280, easing: ease, fill: "forwards" },
+      );
+    } else if (wrapEl) {
+      wrapEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+    }
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
       setExpandedHito(null);
       setClosingHito(false);
-      requestAnimationFrame(() => {
-        [hitoImgWrapRef, hitoBgRef, hitoContentRef, hitoCloseRef].forEach((ref) =>
-          ref.current?.getAnimations().forEach((animation) => animation.cancel()),
-        );
-      });
-    };
-    if (flight) flight.onfinish = finish;
-    else finish();
+    }, 280);
   };
 
   useEffect(() => {
@@ -1152,6 +1189,8 @@ export default function RaicesProductivasPage() {
   });
 
   const openHito = (id: string) => {
+    cancelHitoAnimations();
+    setClosingHito(false);
     setLastExpandedHito(id);
     setExpandedHito(id);
   };
@@ -1170,6 +1209,7 @@ export default function RaicesProductivasPage() {
     setYearCurtain(true);
     yearCurtainTimerRef.current = setTimeout(() => {
       setTimelineYear(year);
+      setFreeScrollPx(null);
       setFocusIndex(0);
       yearCurtainTimerRef.current = setTimeout(() => setYearCurtain(false), 40);
     }, 380);
@@ -1218,17 +1258,36 @@ export default function RaicesProductivasPage() {
       const boxLeft = box.getBoundingClientRect().left;
       const vw = window.innerWidth || boxW;
       const stepPx = boxW / TIMELINE_VISIBLE;
-      const dragSteps = isDraggingTimeline ? -dragDeltaX / stepPx : 0;
-      const liveLocal = Math.min(2, Math.max(0, timelineLocal + dragSteps));
+      let liveLocal = timelineLocal;
+      let currentPx = windowStart * stepPx;
+      if (freeScrollPx !== null) {
+        const maxScrollPx = Math.max(1, (timelineMilestones.length - TIMELINE_VISIBLE) * stepPx);
+        currentPx = Math.min(maxScrollPx, Math.max(0, freeScrollPx - dragDeltaX));
+        liveLocal = (currentPx / maxScrollPx) * (TIMELINE_VISIBLE - 1);
+      } else if (isDraggingTimeline) {
+        liveLocal = Math.min(2, Math.max(0, timelineLocal - dragDeltaX / stepPx));
+      }
       const toDot = boxLeft + ((liveLocal + 0.5) / TIMELINE_VISIBLE) * boxW;
       setTimelineProgressPct(Math.min(100, Math.max(0, (toDot / vw) * 100)));
+
+      if (freeScrollPx !== null) {
+        let lastReached = -1;
+        for (let i = 0; i < timelineMilestones.length; i++) {
+          const dotX = boxLeft + (i + 0.5) * stepPx - currentPx;
+          if (dotX <= toDot + 8) {
+            lastReached = i;
+          }
+        }
+        setFocusIndex((prev) => (prev === lastReached ? prev : lastReached));
+      }
     };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [timelineLocal, timelineProgressFallback, isDraggingTimeline, dragDeltaX]);
+  }, [timelineLocal, timelineProgressFallback, isDraggingTimeline, dragDeltaX, freeScrollPx, timelineMilestones.length]);
 
   const jumpToHito = (index: number) => {
+    setFreeScrollPx(null);
     setFocusIndex(index);
   };
 
@@ -1236,7 +1295,7 @@ export default function RaicesProductivasPage() {
     <main className="relative min-h-screen bg-[#F7F2E6] text-[#10120f] selection:bg-[#B7D84B] selection:text-black">
       <SiteHeader />
 
-      <section id="respaldo" className="relative min-h-[92vh] flex items-end overflow-hidden bg-[#142b1f] text-white">
+      <section id="respaldo" className="relative min-h-screen flex items-end overflow-hidden bg-[#142b1f] text-white">
         <video
           key="planta-creciendo-mp4"
           autoPlay
@@ -1250,7 +1309,7 @@ export default function RaicesProductivasPage() {
         </video>
         <div className="absolute inset-0 bg-gradient-to-r from-[#142b1f]/45 via-[#142b1f]/15 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#142b1f]/45 via-transparent to-transparent" />
-        <div className="relative z-10 min-h-[92vh] w-full pt-36">
+        <div className="relative z-10 min-h-screen w-full pt-36">
           <div className="absolute bottom-24 left-8 max-w-3xl sm:left-10 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
             <div className="overflow-hidden">
               <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#E6D3B8] animate-line-reveal">
@@ -1475,35 +1534,57 @@ export default function RaicesProductivasPage() {
               } ${yearCurtain ? "opacity-0 translate-y-2" : ""}`}
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+                const boxWidth = timelineBoxRef.current?.clientWidth || 900;
+                const cardWidth = boxWidth / TIMELINE_VISIBLE;
+                const currentPx = freeScrollPx !== null ? freeScrollPx : windowStart * cardWidth;
+                dragStartScrollPxRef.current = currentPx;
                 dragStartXRef.current = e.clientX;
                 dragMovedRef.current = false;
+                setFreeScrollPx(currentPx);
                 setIsDraggingTimeline(true);
                 setTimelinePaused(true);
                 e.currentTarget.setPointerCapture(e.pointerId);
               }}
               onPointerMove={(e) => {
                 if (dragStartXRef.current === null) return;
-                const delta = e.clientX - dragStartXRef.current;
-                if (Math.abs(delta) > 6) dragMovedRef.current = true;
-                setDragDeltaX(delta);
+                const rawDelta = e.clientX - dragStartXRef.current;
+                if (Math.abs(rawDelta) > 6) dragMovedRef.current = true;
+                const boxWidth = timelineBoxRef.current?.clientWidth || 900;
+                const cardWidth = boxWidth / TIMELINE_VISIBLE;
+                const maxScrollPx = Math.max(0, timelineMilestones.length - TIMELINE_VISIBLE) * cardWidth;
+                const basePx = dragStartScrollPxRef.current;
+                const maxLeftDelta = basePx;
+                const maxRightDelta = maxScrollPx - basePx;
+                let clampedDelta = rawDelta;
+                if (rawDelta > maxLeftDelta) {
+                  clampedDelta = maxLeftDelta + (rawDelta - maxLeftDelta) * 0.22;
+                } else if (rawDelta < -maxRightDelta) {
+                  clampedDelta = -maxRightDelta + (rawDelta + maxRightDelta) * 0.22;
+                }
+                setDragDeltaX(clampedDelta);
               }}
               onPointerUp={(e) => {
                 if (dragStartXRef.current === null) return;
-                const delta = e.clientX - dragStartXRef.current;
-                if (delta < -45) {
-                  setFocusIndex((prev) => Math.min(timelineMilestones.length - 1, prev + 1));
-                } else if (delta > 45) {
-                  setFocusIndex((prev) => Math.max(0, prev - 1));
-                }
+                const rawDelta = e.clientX - dragStartXRef.current;
+                const boxWidth = timelineBoxRef.current?.clientWidth || 900;
+                const cardWidth = boxWidth / TIMELINE_VISIBLE;
+                const maxScrollPx = Math.max(0, timelineMilestones.length - TIMELINE_VISIBLE) * cardWidth;
+                const targetPx = Math.min(maxScrollPx, Math.max(0, dragStartScrollPxRef.current - rawDelta));
+
+                setFreeScrollPx(targetPx);
                 dragStartXRef.current = null;
                 setIsDraggingTimeline(false);
                 setDragDeltaX(0);
                 if (e.currentTarget.hasPointerCapture(e.pointerId)) {
                   e.currentTarget.releasePointerCapture(e.pointerId);
                 }
+                setTimeout(() => {
+                  dragMovedRef.current = false;
+                }, 0);
               }}
               onPointerCancel={() => {
                 dragStartXRef.current = null;
+                dragMovedRef.current = false;
                 setIsDraggingTimeline(false);
                 setDragDeltaX(0);
               }}
@@ -1511,17 +1592,26 @@ export default function RaicesProductivasPage() {
               {/* Línea a todo el ancho de pantalla; los hitos no se mueven */}
               <div className="pointer-events-none absolute top-1/2 left-[calc(50%-50vw)] z-0 h-px w-screen -translate-y-1/2 bg-[#6B3E1F]/25">
                 <div
-                  className={`h-[3px] -translate-y-[1px] bg-[#75B346] ${isDraggingTimeline ? "transition-none" : "transition-all duration-700"}`}
+                  className={`h-[3px] -translate-y-[1px] bg-[#75B346] ${
+                    isDraggingTimeline || freeScrollPx !== null
+                      ? "transition-[width] duration-150 ease-out"
+                      : "transition-all duration-500 ease-out"
+                  }`}
                   style={{ width: `${timelineProgressPct}%` }}
                 />
               </div>
 
               <div ref={timelineBoxRef} className="relative z-[1] overflow-hidden">
               <div
-                className={`relative flex ${isDraggingTimeline ? "transition-none" : "transition-transform duration-700 ease-out"}`}
+                className={`relative flex will-change-transform ${
+                  isDraggingTimeline ? "transition-none" : "transition-transform duration-300 ease-out"
+                }`}
                 style={{
                   width: `${(timelineMilestones.length / TIMELINE_VISIBLE) * 100}%`,
-                  transform: `translateX(calc(-${(windowStart / timelineMilestones.length) * 100}% + ${dragDeltaX}px))`,
+                  transform:
+                    freeScrollPx !== null
+                      ? `translate3d(${-freeScrollPx + dragDeltaX}px, 0, 0)`
+                      : `translateX(calc(-${(windowStart / timelineMilestones.length) * 100}% + ${dragDeltaX}px))`,
                 }}
               >
                 {timelineMilestones.map((item, index) => {
@@ -1532,7 +1622,7 @@ export default function RaicesProductivasPage() {
 
                   const titleBlock = (
                     <div className="mx-auto max-w-[240px] text-center">
-                      <p className={`whitespace-pre-line text-base font-extrabold leading-tight transition-colors duration-300 ${showDetail ? "text-[#142b1f]" : "text-[#6B3E1F]"}`}>
+                      <p className={`whitespace-pre-line text-base font-extrabold leading-tight transition-colors duration-300 ${showDetail ? "text-[#142b1f]" : "text-[#0c0e0b]"}`}>
                         {item.title}
                       </p>
                     </div>
@@ -1547,7 +1637,7 @@ export default function RaicesProductivasPage() {
                           event.stopPropagation();
                           if (!dragMovedRef.current) openHito(item.id);
                         }}
-                        className={`block w-full cursor-pointer overflow-hidden transition-all duration-500 ${showDetail ? "scale-[1.06] shadow-lg" : "scale-95 opacity-85"}`}
+                        className={`block w-full cursor-pointer overflow-hidden rounded-md transition-[transform,opacity,box-shadow] duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${showDetail ? "scale-[1.05] shadow-lg" : "scale-95 opacity-85"}`}
                       >
                         <img
                           data-hito-thumb={item.id}
@@ -1558,11 +1648,13 @@ export default function RaicesProductivasPage() {
                         />
                       </button>
                       <div
-                        className={`overflow-hidden text-center transition-all duration-300 ${
-                          showDetail ? "mt-3 max-h-32 opacity-100" : "max-h-0 opacity-0"
+                        className={`overflow-hidden text-center transition-[max-height,opacity,margin] duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                          showDetail
+                            ? "mt-3 max-h-28 opacity-100"
+                            : "mt-0 max-h-0 opacity-0 pointer-events-none"
                         }`}
                       >
-                        <p className="text-xs leading-snug text-[#6B3E1F]">{item.summary}</p>
+                        <p className="text-xs leading-snug text-[#0c0e0b]">{item.summary}</p>
                         <button
                           type="button"
                           onClick={(event) => {
@@ -1586,11 +1678,15 @@ export default function RaicesProductivasPage() {
                       key={item.id}
                       className="flex flex-col items-center px-3 cursor-pointer"
                       style={{ width: `${100 / timelineMilestones.length}%` }}
-                      onMouseEnter={() => setHoveredHito(item.id)}
+                      onMouseEnter={() => {
+                        if (!isDraggingTimeline) setHoveredHito(item.id);
+                      }}
                       onClick={() => {
                         if (!dragMovedRef.current) jumpToHito(index);
                       }}
-                      onMouseLeave={() => setHoveredHito(null)}
+                      onMouseLeave={() =>
+                        setHoveredHito((prev) => (prev === item.id ? null : prev))
+                      }
                     >
                       {/* MITAD SUPERIOR (por encima de la línea centrada) */}
                       <div className="flex h-72 w-full flex-col items-center justify-end pb-4">
@@ -1599,9 +1695,18 @@ export default function RaicesProductivasPage() {
 
                       {/* PUNTO SOBRE LA LÍNEA CENTRADA */}
                       <div className="relative z-10 flex h-6 items-center justify-center">
-                        <span
-                          className={`rounded-full transition-all duration-500 ${
-                            active ? "h-5 w-5 ring-4 ring-[#75B346]/25" : "h-3.5 w-3.5"
+                        <button
+                          type="button"
+                          aria-label={`Abrir hito: ${item.title.replace(/\n/g, " ")}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            if (!dragMovedRef.current) {
+                              jumpToHito(index);
+                              openHito(item.id);
+                            }
+                          }}
+                          className={`cursor-pointer rounded-full transition-all duration-500 ${
+                            active ? "h-5 w-5 ring-4 ring-[#75B346]/25" : "h-3.5 w-3.5 hover:scale-125"
                           } ${index <= focusIndex ? "bg-[#75B346]" : "bg-[#6B3E1F]"}`}
                         />
                       </div>
@@ -1635,9 +1740,9 @@ export default function RaicesProductivasPage() {
                   <div
                     ref={hitoBgRef}
                     aria-hidden
-                    className="absolute inset-0 bg-[#F7F2E6] shadow-[0_24px_60px_rgba(20,43,31,0.18)]"
+                    className="absolute inset-0 rounded-md bg-[#F7F2E6] shadow-[0_24px_60px_rgba(20,43,31,0.18)]"
                   />
-                  <div ref={hitoImgWrapRef} className="relative overflow-hidden will-change-transform">
+                  <div ref={hitoImgWrapRef} className="relative overflow-hidden rounded-md will-change-transform">
                     <img
                       src={getImageSrc(expandedHitoItem.img)}
                       alt={expandedHitoItem.title.replace(/\n/g, " ")}

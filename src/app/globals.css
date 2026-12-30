@@ -158,6 +158,24 @@ h1, h2, h3, h4 {
   will-change: opacity, transform;
 }
 
+@keyframes radialReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+    clip-path: circle(4% at 50% 50%);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: circle(140% at 50% 50%);
+  }
+}
+
+.animate-radial-reveal {
+  animation: radialReveal 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: clip-path, opacity, transform;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -176,6 +194,26 @@ h1, h2, h3, h4 {
 
 .animate-fade-only {
   animation: fadeOnly 0.7s ease forwards;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 .animate-fadeIn {
